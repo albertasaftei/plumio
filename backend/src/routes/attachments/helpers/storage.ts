@@ -34,31 +34,41 @@ export function isAllowedMime(mimeType: string): boolean {
   );
 }
 
-// Generate unique filename: "file.pdf" → "file (1).pdf" → "file (2).pdf" …
-export async function getUniqueFilename(
+export function isSafeAttachmentFilename(filename: string): boolean {
+  return (
+    filename.length > 0 &&
+    !/[\\/<>:"|?*\x00-\x1f\x7f]/.test(filename) &&
+    !/[. ]$/.test(filename) &&
+    !/^(?:con|conin\$|conout\$|prn|aux|nul|(?:com|lpt)[0-9\u00b9\u00b2\u00b3]) *(?:\.|$)/i.test(
+      filename,
+    )
+  );
+}
+
+export async function writeUniqueAttachment(
   dir: string,
   originalName: string,
+  contents: Buffer,
 ): Promise<string> {
+  if (!isSafeAttachmentFilename(originalName)) {
+    throw new Error("Invalid filename");
+  }
+
   const ext = path.extname(originalName);
-  const base = path.basename(originalName, ext);
+  const base = originalName.slice(0, originalName.length - ext.length);
 
   let candidate = originalName;
-  let counter = 1;
-  while (true) {
+  for (let counter = 1; ; counter++) {
     try {
-      await fs.access(path.join(dir, candidate));
-      // File exists — try next counter
-      candidate = `${base} (${counter})${ext}`;
-      counter++;
-    } catch {
-      // File does not exist — candidate is free
+      await fs.writeFile(path.join(dir, candidate), contents, { flag: "wx" });
       return candidate;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+      candidate = `${base} (${counter})${ext}`;
     }
   }
 }
 
-// Validate that a requested file path belongs to the user's org and exists.
-// Returns the absolute path, or null on failure.
 export function resolveAttachmentPath(
   relPath: string,
   organizationId: number,
@@ -67,14 +77,8 @@ export function resolveAttachmentPath(
   const expected = `org-${organizationId}/attachments/`;
   if (!relPath.startsWith(expected)) return null;
 
-  const filename = path.basename(relPath);
-  // Reject traversal characters
-  if (filename.includes("..") || filename.includes("/")) return null;
+  const filename = relPath.slice(expected.length);
+  if (!isSafeAttachmentFilename(filename)) return null;
 
-  return path.join(
-    DOCUMENTS_PATH,
-    `org-${organizationId}`,
-    "attachments",
-    filename,
-  );
+  return path.join(getAttachmentsDir(organizationId), filename);
 }

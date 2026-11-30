@@ -660,6 +660,22 @@ Returns a map of all document paths to their applied tag IDs. Useful for bulk op
 
 ---
 
+### Attachments
+
+#### Upload an attachment
+
+- **Endpoint:** `POST /api/attachments/upload`
+- **API key permission:** `documents:create`
+- **Body:** `multipart/form-data` with a `file` and a `documentPath`.
+
+The multipart filename must be a plain filename, not a path. Filenames with path
+separators or reserved characters or names are rejected with `400`. If a filename
+already exists, the server adds a numeric suffix (for example, `report (1).pdf`).
+Use the `filename` and `path` returned in the response to reference the uploaded
+file.
+
+---
+
 ### API Keys
 
 :::note

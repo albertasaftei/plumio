@@ -17,9 +17,10 @@ import {
   getAttachmentsDir,
   isAllowedMime,
   isInlineAttachmentMime,
+  isSafeAttachmentFilename,
   normalizeMimeType,
-  getUniqueFilename,
   resolveAttachmentPath,
+  writeUniqueAttachment,
 } from "./helpers/storage.js";
 import { createHash } from "crypto";
 
@@ -131,6 +132,9 @@ attachmentsRouter.post(
     if (!documentPath) {
       return c.json({ error: "documentPath is required" }, 400);
     }
+    if (!isSafeAttachmentFilename(file.name)) {
+      return c.json({ error: "Invalid filename" }, 400);
+    }
 
     // Size check
     const maxBytes = MAX_ATTACHMENT_SIZE_MB * 1024 * 1024;
@@ -152,12 +156,11 @@ attachmentsRouter.post(
     const attachmentsDir = getAttachmentsDir(organizationId);
     await fs.mkdir(attachmentsDir, { recursive: true });
 
-    const uniqueFilename = await getUniqueFilename(attachmentsDir, file.name);
-    const destPath = path.join(attachmentsDir, uniqueFilename);
-
-    // Write file
-    const buffer = await file.arrayBuffer();
-    await fs.writeFile(destPath, Buffer.from(buffer));
+    const uniqueFilename = await writeUniqueAttachment(
+      attachmentsDir,
+      file.name,
+      Buffer.from(await file.arrayBuffer()),
+    );
 
     // Record in DB
     attachmentQueries.insert.run(
