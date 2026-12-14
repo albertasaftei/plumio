@@ -1,7 +1,7 @@
 import fs from "fs/promises";
 import path from "path";
 import { attachmentQueries } from "../../../db/index.js";
-import { DOCUMENTS_PATH } from "./paths.js";
+import { resolveAttachmentPath } from "../../attachments/helpers/storage.js";
 
 // Allowed file extensions for import
 export const ALLOWED_EXTENSIONS = [".md"];
@@ -52,20 +52,30 @@ export async function deleteDocumentAttachments(
   organizationId: number,
   documentPath: string,
 ): Promise<void> {
-  const attachmentsDir = path.join(
-    DOCUMENTS_PATH,
-    `org-${organizationId}`,
-    "attachments",
-  );
   const rows = attachmentQueries.listByDocument.all(
     organizationId,
     documentPath,
   );
   for (const row of rows) {
+    const attachmentPath = resolveAttachmentPath(
+      `org-${organizationId}/attachments/${row.filename}`,
+      organizationId,
+    );
+    if (!attachmentPath) {
+      console.warn(
+        `Skipping invalid attachment filename in organization ${organizationId}`,
+      );
+      continue;
+    }
     try {
-      await fs.unlink(path.join(attachmentsDir, row.filename));
-    } catch {
-      // File already gone — still remove DB record
+      await fs.unlink(attachmentPath);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+        console.error(
+          `Could not remove attachment file in organization ${organizationId}`,
+          error,
+        );
+      }
     }
   }
   attachmentQueries.deleteByDocumentPath.run(organizationId, documentPath);

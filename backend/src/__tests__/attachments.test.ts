@@ -1,11 +1,31 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { request, setupAdmin } from "./helpers.js";
+import { app } from "../app.js";
 import fs from "fs";
 import path from "path";
 import { attachmentQueries, db } from "../db/index.js";
+import {
+  isSafeAttachmentFilename,
+  resolveAttachmentPath,
+} from "../routes/attachments/helpers/storage.js";
 
 let token: string;
 let orgId: number;
+
+function uploadAttachment(
+  filename: string,
+  content: string,
+  documentPath: string,
+) {
+  const formData = new FormData();
+  formData.append("file", new Blob([content], { type: "text/plain" }), filename);
+  formData.append("documentPath", documentPath);
+  return app.request("/api/attachments/upload", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: formData,
+  });
+}
 
 beforeAll(async () => {
   const admin = await setupAdmin();
@@ -24,27 +44,29 @@ beforeAll(async () => {
   });
 });
 
+describe("Attachment filenames", () => {
+  it.each(["", ".", "..", "folder/file.txt", "folder\\file.txt", "NUL.txt"])(
+    "rejects %j as a single filename component",
+    (filename) => {
+      expect(isSafeAttachmentFilename(filename)).toBe(false);
+      expect(
+        resolveAttachmentPath(`org-1/attachments/${filename}`, 1),
+      ).toBeNull();
+    },
+  );
+});
+
 describe("Attachments API", () => {
   let uploadedFilename: string;
   let uploadedRelPath: string;
 
   describe("POST /api/attachments/upload", () => {
     it("uploads a file", async () => {
-      const fileContent = "Hello, this is a test file.";
-      const blob = new Blob([fileContent], { type: "text/plain" });
-      const formData = new FormData();
-      formData.append("file", blob, "test.txt");
-      formData.append("documentPath", "/With Attachments.md");
-
-      const res = await (
-        await import("../app.js")
-      ).app.request("/api/attachments/upload", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        body: formData,
-      });
+      const res = await uploadAttachment(
+        "test.txt",
+        "Hello, this is a test file.",
+        "/With Attachments.md",
+      );
 
       expect(res.status).toBe(200);
       const body = await res.json();
@@ -69,6 +91,40 @@ describe("Attachments API", () => {
       });
 
       expect(res.status).toBe(400);
+    });
+
+    it("rejects reserved filenames on upload", async () => {
+      const res = await uploadAttachment(
+        "NUL.txt",
+        "test",
+        "/With Attachments.md",
+      );
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ error: "Invalid filename" });
+    });
+
+    it("keeps both files when uploads use the same filename concurrently", async () => {
+      const contents = ["first upload", "second upload"];
+      const filenames = await Promise.all(
+        contents.map(async (content) => {
+          const res = await uploadAttachment(
+            "report..txt",
+            content,
+            "/Concurrent.md",
+          );
+          expect(res.status).toBe(200);
+          const { filename, path: attachmentPath } = await res.json();
+          const download = await request(
+            "GET",
+            `/api/attachments/file?path=${encodeURIComponent(attachmentPath)}`,
+            { token },
+          );
+          expect(download.status).toBe(200);
+          expect(await download.text()).toBe(content);
+          return filename;
+        }),
+      );
+      expect(filenames.sort()).toEqual(["report. (1).txt", "report..txt"]);
     });
 
     it("rejects SVG uploads", async () => {
