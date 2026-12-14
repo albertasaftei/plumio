@@ -25,6 +25,7 @@ services:
       # - SMTP_PASS=${SMTP_PASS}
       # - SMTP_FROM=${SMTP_FROM}
       - APP_URL=http://localhost:3000
+      - ALLOW_PRIVATE_SYNC_ENDPOINTS=${ALLOW_PRIVATE_SYNC_ENDPOINTS:-false}
     volumes:
       - plumio-data:/data
     networks:

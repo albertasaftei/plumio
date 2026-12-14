@@ -68,6 +68,10 @@ export function isPublicWebhookAddress(address: string): boolean {
 }
 
 export function isAllowedWebhookUrl(value: string): boolean {
+  return isAllowedHttpUrl(value, false);
+}
+
+export function isAllowedHttpUrl(value: string, allowPrivate: boolean): boolean {
   try {
     const url = new URL(value);
     if (
@@ -79,10 +83,24 @@ export function isAllowedWebhookUrl(value: string): boolean {
     }
 
     const hostname = normalizedHostname(url.hostname);
-    return isIP(hostname) === 0 || isPublicWebhookAddress(hostname);
+    return allowPrivate || isIP(hostname) === 0 || isPublicWebhookAddress(hostname);
   } catch {
     return false;
   }
+}
+
+export async function assertPublicHttpHostname(
+  hostname: string,
+  resolve: AddressResolver = resolveAddresses,
+): Promise<LookupAddress[]> {
+  const addresses = await resolve(hostname);
+  if (
+    addresses.length === 0 ||
+    addresses.some(({ address }) => !isPublicWebhookAddress(address))
+  ) {
+    throw lookupError("Destination is not publicly routable");
+  }
+  return addresses;
 }
 
 function lookupError(message: string): NodeJS.ErrnoException {
@@ -95,15 +113,8 @@ export function createPublicAddressLookup(
   resolve: AddressResolver = resolveAddresses,
 ): LookupFunction {
   return (hostname, options, callback) => {
-    void resolve(hostname)
+    void assertPublicHttpHostname(hostname, resolve)
       .then((addresses) => {
-        if (
-          addresses.length === 0 ||
-          addresses.some(({ address }) => !isPublicWebhookAddress(address))
-        ) {
-          throw lookupError("Webhook destination is not publicly routable");
-        }
-
         const matchingFamily = addresses.filter(
           ({ family }) =>
             !options.family || options.family === 0 || family === options.family,

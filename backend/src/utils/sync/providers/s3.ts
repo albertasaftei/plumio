@@ -1,16 +1,37 @@
+import { Agent as HttpAgent } from "node:http";
+import { Agent as HttpsAgent } from "node:https";
 import {
   S3Client,
   PutObjectCommand,
   DeleteObjectCommand,
   ListObjectsV2Command,
 } from "@aws-sdk/client-s3";
+import {
+  createPublicAddressLookup,
+  isAllowedHttpUrl,
+} from "../../webhook-request.js";
 import type { SyncProvider, RemoteFile, S3Credentials } from "../provider.js";
+import {
+  allowsPrivateSyncEndpoints,
+  INVALID_S3_ENDPOINT,
+} from "../s3-endpoint.js";
+
+const publicLookup = createPublicAddressLookup();
+const publicRequestHandler = {
+  httpAgent: new HttpAgent({ keepAlive: true, maxSockets: 50, lookup: publicLookup }),
+  httpsAgent: new HttpsAgent({ keepAlive: true, maxSockets: 50, lookup: publicLookup }),
+};
 
 export class S3Provider implements SyncProvider {
   private client: S3Client;
   private bucket: string;
 
   constructor(creds: S3Credentials) {
+    const allowPrivate = allowsPrivateSyncEndpoints();
+    if (creds.endpoint && !isAllowedHttpUrl(creds.endpoint, allowPrivate)) {
+      throw new Error(INVALID_S3_ENDPOINT);
+    }
+
     this.bucket = creds.bucket;
     this.client = new S3Client({
       region: creds.region,
@@ -19,9 +40,28 @@ export class S3Provider implements SyncProvider {
         secretAccessKey: creds.secretAccessKey,
       },
       ...(creds.endpoint
-        ? { endpoint: creds.endpoint, forcePathStyle: true }
+        ? { endpoint: new URL(creds.endpoint).href, forcePathStyle: true }
         : {}),
+      ...(allowPrivate ? {} : { requestHandler: publicRequestHandler }),
     });
+
+    if (!allowPrivate) {
+      this.client.middlewareStack.add(
+        (next) => async (args) => {
+          // Node skips the agent lookup for IP literals. Check the resolved
+          // SDK request too, including endpoints loaded from AWS configuration.
+          const { protocol, hostname } = args.request as {
+            protocol: string;
+            hostname: string;
+          };
+          if (!isAllowedHttpUrl(`${protocol}//${hostname}`, false)) {
+            throw new Error(INVALID_S3_ENDPOINT);
+          }
+          return next(args);
+        },
+        { step: "build", name: "validateS3Destination" },
+      );
+    }
   }
 
   async upload(remotePath: string, content: Buffer): Promise<void> {
