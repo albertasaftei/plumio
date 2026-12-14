@@ -24,6 +24,10 @@ import type {
   OneDriveCredentials,
 } from "../../utils/sync/provider.js";
 import { APP_URL } from "../../config.js";
+import {
+  INVALID_S3_ENDPOINT,
+  isAllowedS3Endpoint,
+} from "../../utils/sync/s3-endpoint.js";
 
 type Variables = { user: UserJWTPayload };
 
@@ -37,7 +41,7 @@ const s3CredentialsSchema = z.object({
   secretAccessKey: z.string().min(1),
   bucket: z.string().min(1),
   region: z.string().min(1),
-  endpoint: z.string().optional(),
+  endpoint: z.string().refine(isAllowedS3Endpoint, INVALID_S3_ENDPOINT).optional(),
 });
 
 const dropboxCredentialsSchema = z.object({
@@ -185,7 +189,7 @@ syncRouter.post("/config", async (c) => {
   switch (provider) {
     case "s3":
     case "s3-compatible":
-      credParsed = s3CredentialsSchema.safeParse(credentials);
+      credParsed = await s3CredentialsSchema.safeParseAsync(credentials);
       break;
     case "dropbox":
       credParsed = dropboxCredentialsSchema.safeParse(credentials);
@@ -279,7 +283,7 @@ syncRouter.post("/test", async (c) => {
   switch (provider) {
     case "s3":
     case "s3-compatible":
-      credParsed = s3CredentialsSchema.safeParse(credentials);
+      credParsed = await s3CredentialsSchema.safeParseAsync(credentials);
       break;
     case "dropbox":
       credParsed = dropboxCredentialsSchema.safeParse(credentials);
@@ -293,7 +297,10 @@ syncRouter.post("/test", async (c) => {
   }
 
   if (!credParsed!.success) {
-    return c.json({ error: "Invalid credentials for provider" }, 400);
+    return c.json(
+      { error: "Invalid credentials for provider", details: credParsed!.error.issues },
+      400,
+    );
   }
 
   try {
@@ -305,6 +312,9 @@ syncRouter.post("/test", async (c) => {
     await syncProvider.testConnection();
     return c.json({ message: "Connection successful" });
   } catch (err: unknown) {
+    if (provider === "s3" || provider === "s3-compatible") {
+      return c.json({ error: "S3 connection failed" }, 400);
+    }
     const message = err instanceof Error ? err.message : String(err);
     return c.json({ error: `Connection failed: ${message}` }, 400);
   }

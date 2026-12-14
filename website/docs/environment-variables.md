@@ -263,6 +263,21 @@ Matching is prefix-based, so `image/` allows `image/png`, `image/jpeg`, `image/w
 
 ---
 
+### ALLOW_PRIVATE_SYNC_ENDPOINTS
+
+Allows organization admins to configure S3 sync endpoints on private networks, such as a self-hosted MinIO instance. This setting applies to all organizations on the instance.
+
+- **Default:** `false`
+- **Required:** No
+
+By default, the backend blocks non-public S3 destinations, including loopback and link-local addresses. Set this variable to `true` only if you trust every organization admin on the instance to direct S3 sync requests to services reachable from the backend.
+
+```bash
+ALLOW_PRIVATE_SYNC_ENDPOINTS=true
+```
+
+Set the variable in the backend environment and restart the backend to apply it. With the provided Docker Compose files, set it in `.env` and recreate the `plumio` service.
+
 ## Optional Email / Password Reset
 
 These variables are only needed if you want plumio to send password reset emails. If they are not configured, the app still works normally, but the forgot-password flow will be unavailable.
