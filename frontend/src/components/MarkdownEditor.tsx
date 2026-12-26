@@ -1039,7 +1039,25 @@ export default function MarkdownEditor(props: EditorProps) {
             linkText.className =
               "truncate max-w-xs mb-2 text-secondary-body flex items-center gap-1.5";
             if (isInternal) {
-              linkText.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 32 32" style="flex-shrink:0"><path fill="currentColor" d="M25.7 9.3l-7-7A.908.908 0 0 0 18 2H8a2.006 2.006 0 0 0-2 2v24a2.006 2.006 0 0 0 2 2h16a2.006 2.006 0 0 0 2-2V10a.908.908 0 0 0-.3-.7M18 4.4l5.6 5.6H18ZM24 28H8V4h8v6a2.006 2.006 0 0 0 2 2h6Z"/></svg><span class="truncate">${href}</span>`;
+              const svgNamespace = "http://www.w3.org/2000/svg";
+              const icon = document.createElementNS(svgNamespace, "svg");
+              icon.setAttribute("width", "14");
+              icon.setAttribute("height", "14");
+              icon.setAttribute("viewBox", "0 0 32 32");
+              icon.style.flexShrink = "0";
+
+              const iconPath = document.createElementNS(svgNamespace, "path");
+              iconPath.setAttribute("fill", "currentColor");
+              iconPath.setAttribute(
+                "d",
+                "M25.7 9.3l-7-7A.908.908 0 0 0 18 2H8a2.006 2.006 0 0 0-2 2v24a2.006 2.006 0 0 0 2 2h16a2.006 2.006 0 0 0 2-2V10a.908.908 0 0 0-.3-.7M18 4.4l5.6 5.6H18ZM24 28H8V4h8v6a2.006 2.006 0 0 0 2 2h6Z",
+              );
+              icon.appendChild(iconPath);
+
+              const destination = document.createElement("span");
+              destination.className = "truncate";
+              destination.textContent = href;
+              linkText.append(icon, destination);
             } else {
               linkText.textContent = normalizedHref;
             }
