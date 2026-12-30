@@ -8,8 +8,8 @@ overrides:
   rollup: ^4.59.0
   h3: ^1.15.6
   devframe>h3: ^2.0.8
-  node-forge: ^1.4.0
-  tar: ^7.5.19
+  node-forge: ^1.6.0
+  tar: ^7.5.24
   minimatch: ^5.1.7
   glob>minimatch: ^9.0.5
   readdir-glob>minimatch: ^10.2.2
@@ -22,10 +22,13 @@ overrides:
   serialize-javascript: ^7.0.5
   picomatch: ^4.0.4
   brace-expansion: ^2.1.2
-  vite: ^6.4.3
+  vite: ^6.4.6
   defu: ^6.1.5
   follow-redirects: ^1.16.0
-  dompurify: ^3.4.11
+  dompurify: ^3.5.2
+  cross-spawn@7: ^7.1.2
+  katex@0: 0.18.4
+  terser@5: ^5.51.4
   postcss: ^8.5.18
   uuid: ^14.0.0
   nitropack: ^2.13.4
@@ -102,7 +105,7 @@ importers:
         version: 1.0.1(solid-js@1.9.18)
       '@solidjs/start':
         specifier: ^1.5.1
-        version: 1.5.1(solid-js@1.9.18)(vinxi@0.5.11(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(db0@0.3.4)(ioredis@5.11.1)(jiti@2.7.0)(oxc-parser@0.153.0)(srvx@1.0.8)(terser@5.51.2))(vite@6.4.5(jiti@2.7.0)(terser@5.51.2))
+        version: 1.5.1(solid-js@1.9.18)(vinxi@0.5.11(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(db0@0.3.4)(ioredis@5.11.1)(jiti@2.7.0)(oxc-parser@0.153.0)(srvx@1.0.8)(terser@5.51.4))(vite@6.4.6(jiti@2.7.0)(terser@5.51.4))
       '@types/lodash-es':
         specifier: ^4.17.12
         version: 4.17.12
@@ -122,8 +125,8 @@ importers:
         specifier: ^66.12.0
         version: 66.12.0
       katex:
-        specifier: ^0.16.47
-        version: 0.16.47
+        specifier: 0.18.4
+        version: 0.18.4
       lodash-es:
         specifier: ^4.18.1
         version: 4.18.1
@@ -165,14 +168,14 @@ importers:
         version: 5.2.0
       unocss:
         specifier: ^66.12.0
-        version: 66.12.0(@oxc-project/types@0.153.0)(cac@7.1.0)(rollup@4.68.0)(srvx@1.0.8)(vite@6.4.5(jiti@2.7.0)(terser@5.51.2))
+        version: 66.12.0(@oxc-project/types@0.153.0)(cac@7.1.0)(rollup@4.68.0)(srvx@1.0.8)(vite@6.4.6(jiti@2.7.0)(terser@5.51.4))
       vinxi:
         specifier: ^0.5.11
-        version: 0.5.11(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(db0@0.3.4)(ioredis@5.11.1)(jiti@2.7.0)(oxc-parser@0.153.0)(srvx@1.0.8)(terser@5.51.2)
+        version: 0.5.11(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(db0@0.3.4)(ioredis@5.11.1)(jiti@2.7.0)(oxc-parser@0.153.0)(srvx@1.0.8)(terser@5.51.4)
     devDependencies:
       vite-plugin-pwa:
         specifier: ^1.3.0
-        version: 1.3.0(vite@6.4.5(jiti@2.7.0)(terser@5.51.2))(workbox-build@7.4.1(@types/babel__core@7.20.5))(workbox-window@7.4.1)
+        version: 1.3.0(vite@6.4.6(jiti@2.7.0)(terser@5.51.4))(workbox-build@7.4.1(@types/babel__core@7.20.5))(workbox-window@7.4.1)
       workbox-window:
         specifier: ^7.4.1
         version: 7.4.1
@@ -1846,7 +1849,7 @@ packages:
     resolution: {integrity: sha512-B9z/HbF7gJBaRHieyX7f2uQ4LpLLAVAEutBZipH6w+CYD6RHRJvSVPzECGHF7icFhNWTiJQL2QR6K07s59yzEw==}
     engines: {node: '>=12'}
     peerDependencies:
-      vite: ^6.4.3
+      vite: ^6.4.6
 
   '@tanstack/router-utils@1.163.0':
     resolution: {integrity: sha512-OMeFv8aRwk9Xtf3JhRmQrjtMxCj7qqfnsueASuL8xUgItoblIL9eCIyt4Zv0hk3LBp/s7NqviZgQhiAfDhJb/A==}
@@ -2097,7 +2100,7 @@ packages:
   '@unocss/vite@66.12.0':
     resolution: {integrity: sha512-Wd3HYIxaGrXo9sm2dCLxvjSJlttQAVhsGdxNFeALQlu4QfVXid7m8hfW+X7ma+W3Vla+52RnddDhZkoB2jLvVw==}
     peerDependencies:
-      vite: ^6.4.3
+      vite: ^6.4.6
 
   '@upsetjs/venn.js@2.0.0':
     resolution: {integrity: sha512-WbBhLrooyePuQ1VZxrJjtLvTc4NVfpOyKx0sKqioq9bX1C1m7Jgykkn8gLrtwumBioXIqam8DLxp88Adbue6Hw==}
@@ -2541,8 +2544,8 @@ packages:
     resolution: {integrity: sha512-ixNtAJndqh173VQ4KodSdJEI6nuioBWI0V1ITNKhZZsO0pEMoDxz539T4FTTbSZ/xIOSuDnzxLVRqBVSvPNE2g==}
     engines: {node: '>=18.0'}
 
-  cross-spawn@7.0.6:
-    resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
+  cross-spawn@7.1.2:
+    resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
 
   crossws@0.3.5:
@@ -2857,8 +2860,8 @@ packages:
     resolution: {integrity: sha512-DPi0FmjiSU5EvQV0++GFDOJ9ASQUVFh5kD+OzOnYdi7n3Wpm9hWWGfB/O2blfHcMVTL5WkQXSnRiK9makhrcnw==}
     engines: {node: '>=0.3.1'}
 
-  dompurify@3.4.17:
-    resolution: {integrity: sha512-B/pSlYVHQ58kqISD/yDjuJ1yfzI34m1gF4lAod2bwSRhiN4K5Cl3H8Af7hqB2PmTL911tdEudnnXn5FnhRoz0w==}
+  dompurify@3.5.2:
+    resolution: {integrity: sha512-RvrJuC66vrhoj+qX7KJCM8b4831WYkav0NakRZhnAT283CIBYTfl87wAkqO6r9OPKJDoaNcMexNQRIDW94azOg==}
 
   dot-prop@10.2.0:
     resolution: {integrity: sha512-BTJ9aZYL3vCfZlZOBLy9v8TUqWGQ0pzFnygKwFZt5udj6viBoFIBviKPUoZLDCPn1FoXffv6McQFDenrm5Krfw==}
@@ -3537,8 +3540,8 @@ packages:
     resolution: {integrity: sha512-p/nXbhSEcu3pZRdkW1OfJhpsVtW1gd4Wa1fnQc9YLiTfAjn0312eMKimbdIQzuZl9aa9xUGaRlP9T/CJE/ditQ==}
     engines: {node: '>=0.10.0'}
 
-  katex@0.16.47:
-    resolution: {integrity: sha512-Eeo8Ys1doU1z+x8AZsPpQu+p/QcZBI5PeOo7QGQdy2x2m0MU/hYagBbGOmXwr5KVbEfVuWv9LpnQWeehogurjg==}
+  katex@0.18.4:
+    resolution: {integrity: sha512-IMPntbRLOU+eu88XDiFKqQ8Akhr9Tv7jDMXqPhjG9SI1JMA4DIgXk4x9k4skJz2NZJXBRbC+2pYBLj9olqcZow==}
     hasBin: true
 
   khroma@2.1.0:
@@ -3886,8 +3889,8 @@ packages:
       encoding:
         optional: true
 
-  node-forge@1.4.3:
-    resolution: {integrity: sha512-P6wzfh6t70avmV8FrVEAd/36sOPJQ+hkaJVX1Laap9J/77m7M0eyozDvc8SwnDf4P7MP94gwbAAo0rg3YVXT+g==}
+  node-forge@1.6.0:
+    resolution: {integrity: sha512-MB+160A8MGJsG0/G+C7SGrCWEsgVwEjEREP5IVhzAQjXZjOkxAffAI3PkS7ZzWgwR3goxvSmh+AC7udl/1T0dA==}
     engines: {node: '>= 6.13.0'}
 
   node-gyp-build@4.8.4:
@@ -4594,8 +4597,8 @@ packages:
   tar-stream@3.2.2:
     resolution: {integrity: sha512-+8NeqHRjQWH9nYlwo2gamAMImZCVzI4UoEgDpWorBt9OEfppiZn+uSkskzQKPWIZyji/C8fpWO7u69G0DX0tbg==}
 
-  tar@7.5.22:
-    resolution: {integrity: sha512-MFO/QzvtAOmJbkhOaCTvbGcFN9L9b+JunIsDwaKljSOdcLMea3NJ1k9Usz/rjdfSXTq4dfzfeS7W4p4YOAAHeA==}
+  tar@7.5.24:
+    resolution: {integrity: sha512-to/OxuCk5DeVONcjjODT7aeoRq5NIPPlfPc0tNML+wLlnf6u5BcJz97Uukv3pT3jzorkFhUevylkAiBr+ZmV2w==}
     engines: {node: '>=18'}
 
   teex@1.0.1:
@@ -4615,8 +4618,8 @@ packages:
     peerDependencies:
       solid-js: ^1.8
 
-  terser@5.51.2:
-    resolution: {integrity: sha512-bWnjSNscmuI+GJze6ZupnHP8G/cTcsJF+bXCeQknk2SHQsgbNJnLrqiH9jZ2W4STPVXH2mDKKRX3iwPhc9Cn/Q==}
+  terser@5.51.4:
+    resolution: {integrity: sha512-VPi1CkDvCWLGUVIToctNBG+NdHbSXwOPjHJnQ3pdB0XknaldnI76wSkAFOGxV2ZdkzOP5d6gpQ5c58XvDghRvw==}
     engines: {node: '>=10'}
     hasBin: true
 
@@ -4816,7 +4819,7 @@ packages:
       rolldown: '*'
       rollup: ^4.59.0
       unloader: '*'
-      vite: ^6.4.3
+      vite: ^6.4.6
       webpack: '*'
     peerDependenciesMeta:
       '@farmfe/core':
@@ -4957,7 +4960,7 @@ packages:
     engines: {node: '>=16.0.0'}
     peerDependencies:
       '@vite-pwa/assets-generator': ^1.0.0
-      vite: ^6.4.3
+      vite: ^6.4.6
       workbox-build: ^7.4.1
       workbox-window: ^7.4.1
     peerDependenciesMeta:
@@ -4969,13 +4972,13 @@ packages:
     peerDependencies:
       '@testing-library/jest-dom': ^5.16.6 || ^5.17.0 || ^6.0.0 || ^7.0.0
       solid-js: ^1.7.2
-      vite: ^6.4.3
+      vite: ^6.4.6
     peerDependenciesMeta:
       '@testing-library/jest-dom':
         optional: true
 
-  vite@6.4.5:
-    resolution: {integrity: sha512-4enwjFfi4IwtEh0w+jPzpLVOFQiPHmmzPxcHXQOyEur47o6u0jE573DmGpjA+7irXoMLYRZD5ZaFUEneS3abPg==}
+  vite@6.4.6:
+    resolution: {integrity: sha512-RtsraAwEG68idOA6iUOoIpOlcSKROnf815aIq9qHTSrDNpLoBrBa12suyfcEd8qn0xwOVQI1Yhm1GbmTjF600A==}
     engines: {node: ^18.0.0 || ^20.0.0 || >=22.0.0}
     hasBin: true
     peerDependencies:
@@ -4987,7 +4990,7 @@ packages:
       sass-embedded: '*'
       stylus: '*'
       sugarss: '*'
-      terser: ^5.16.0
+      terser: ^5.51.4
       tsx: ^4.8.1
       yaml: ^2.4.2
     peerDependenciesMeta:
@@ -5017,7 +5020,7 @@ packages:
   vitefu@1.1.3:
     resolution: {integrity: sha512-ub4okH7Z5KLjb6hDyjqrGXqWtWvoYdU3IGm/NorpgHncKoLTCfRIbvlhBm7r0YstIaQRYlp4yEbFqDcKSzXSSg==}
     peerDependencies:
-      vite: ^6.4.3
+      vite: ^6.4.6
     peerDependenciesMeta:
       vite:
         optional: true
@@ -6141,7 +6144,7 @@ snapshots:
       node-fetch: 2.7.0
       nopt: 8.1.0
       semver: 7.8.6
-      tar: 7.5.22
+      tar: 7.5.24
     transitivePeerDependencies:
       - encoding
       - supports-color
@@ -6207,7 +6210,7 @@ snapshots:
       '@milkdown/prose': 7.23.0
       '@milkdown/utils': 7.5.9(@milkdown/core@7.23.0)(@milkdown/ctx@7.23.0)(@milkdown/prose@7.23.0)(@milkdown/transformer@7.23.0)
       '@types/katex': 0.16.8
-      katex: 0.16.47
+      katex: 0.18.4
       remark-math: 6.0.0
       tslib: 2.9.1
     transitivePeerDependencies:
@@ -6599,7 +6602,7 @@ snapshots:
     dependencies:
       serialize-javascript: 7.1.4
       smob: 1.6.2
-      terser: 5.51.2
+      terser: 5.51.4
     optionalDependencies:
       rollup: 4.68.0
 
@@ -6795,11 +6798,11 @@ snapshots:
     dependencies:
       solid-js: 1.9.18
 
-  '@solidjs/start@1.5.1(solid-js@1.9.18)(vinxi@0.5.11(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(db0@0.3.4)(ioredis@5.11.1)(jiti@2.7.0)(oxc-parser@0.153.0)(srvx@1.0.8)(terser@5.51.2))(vite@6.4.5(jiti@2.7.0)(terser@5.51.2))':
+  '@solidjs/start@1.5.1(solid-js@1.9.18)(vinxi@0.5.11(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(db0@0.3.4)(ioredis@5.11.1)(jiti@2.7.0)(oxc-parser@0.153.0)(srvx@1.0.8)(terser@5.51.4))(vite@6.4.6(jiti@2.7.0)(terser@5.51.4))':
     dependencies:
-      '@tanstack/server-functions-plugin': 1.121.21(vite@6.4.5(jiti@2.7.0)(terser@5.51.2))
-      '@vinxi/plugin-directives': 0.5.1(vinxi@0.5.11(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(db0@0.3.4)(ioredis@5.11.1)(jiti@2.7.0)(oxc-parser@0.153.0)(srvx@1.0.8)(terser@5.51.2))
-      '@vinxi/server-components': 0.5.1(vinxi@0.5.11(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(db0@0.3.4)(ioredis@5.11.1)(jiti@2.7.0)(oxc-parser@0.153.0)(srvx@1.0.8)(terser@5.51.2))
+      '@tanstack/server-functions-plugin': 1.121.21(vite@6.4.6(jiti@2.7.0)(terser@5.51.4))
+      '@vinxi/plugin-directives': 0.5.1(vinxi@0.5.11(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(db0@0.3.4)(ioredis@5.11.1)(jiti@2.7.0)(oxc-parser@0.153.0)(srvx@1.0.8)(terser@5.51.4))
+      '@vinxi/server-components': 0.5.1(vinxi@0.5.11(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(db0@0.3.4)(ioredis@5.11.1)(jiti@2.7.0)(oxc-parser@0.153.0)(srvx@1.0.8)(terser@5.51.4))
       cookie-es: 2.0.1
       defu: 6.1.7
       error-stack-parser: 2.1.4
@@ -6811,8 +6814,8 @@ snapshots:
       source-map-js: 1.2.2
       terracotta: 1.3.1(solid-js@1.9.18)
       tinyglobby: 0.2.17
-      vinxi: 0.5.11(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(db0@0.3.4)(ioredis@5.11.1)(jiti@2.7.0)(oxc-parser@0.153.0)(srvx@1.0.8)(terser@5.51.2)
-      vite-plugin-solid: 2.11.15(solid-js@1.9.18)(vite@6.4.5(jiti@2.7.0)(terser@5.51.2))
+      vinxi: 0.5.11(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(db0@0.3.4)(ioredis@5.11.1)(jiti@2.7.0)(oxc-parser@0.153.0)(srvx@1.0.8)(terser@5.51.4)
+      vite-plugin-solid: 2.11.15(solid-js@1.9.18)(vite@6.4.6(jiti@2.7.0)(terser@5.51.4))
     transitivePeerDependencies:
       - '@testing-library/jest-dom'
       - solid-js
@@ -6823,7 +6826,7 @@ snapshots:
 
   '@swc/helpers@0.5.24': {}
 
-  '@tanstack/directive-functions-plugin@1.121.21(vite@6.4.5(jiti@2.7.0)(terser@5.51.2))':
+  '@tanstack/directive-functions-plugin@1.121.21(vite@6.4.6(jiti@2.7.0)(terser@5.51.4))':
     dependencies:
       '@babel/code-frame': 7.26.2
       '@babel/core': 7.29.13
@@ -6832,7 +6835,7 @@ snapshots:
       '@tanstack/router-utils': 1.163.0
       babel-dead-code-elimination: 1.0.12
       tiny-invariant: 1.3.3
-      vite: 6.4.5(jiti@2.7.0)(terser@5.51.2)
+      vite: 6.4.6(jiti@2.7.0)(terser@5.51.4)
     transitivePeerDependencies:
       - supports-color
 
@@ -6849,7 +6852,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@tanstack/server-functions-plugin@1.121.21(vite@6.4.5(jiti@2.7.0)(terser@5.51.2))':
+  '@tanstack/server-functions-plugin@1.121.21(vite@6.4.6(jiti@2.7.0)(terser@5.51.4))':
     dependencies:
       '@babel/code-frame': 7.26.2
       '@babel/core': 7.29.13
@@ -6858,7 +6861,7 @@ snapshots:
       '@babel/template': 7.29.7
       '@babel/traverse': 7.29.13
       '@babel/types': 7.29.11
-      '@tanstack/directive-functions-plugin': 1.121.21(vite@6.4.5(jiti@2.7.0)(terser@5.51.2))
+      '@tanstack/directive-functions-plugin': 1.121.21(vite@6.4.6(jiti@2.7.0)(terser@5.51.4))
       babel-dead-code-elimination: 1.0.12
       tiny-invariant: 1.3.3
     transitivePeerDependencies:
@@ -7200,7 +7203,7 @@ snapshots:
     dependencies:
       '@unocss/core': 66.12.0
 
-  '@unocss/vite@66.12.0(cac@7.1.0)(srvx@1.0.8)(vite@6.4.5(jiti@2.7.0)(terser@5.51.2))':
+  '@unocss/vite@66.12.0(cac@7.1.0)(srvx@1.0.8)(vite@6.4.6(jiti@2.7.0)(terser@5.51.4))':
     dependencies:
       '@jridgewell/remapping': 2.3.5
       '@unocss/config': 66.12.0
@@ -7211,7 +7214,7 @@ snapshots:
       pathe: 2.0.3
       tinyglobby: 0.2.17
       unplugin-utils: 0.3.2
-      vite: 6.4.5(jiti@2.7.0)(terser@5.51.2)
+      vite: 6.4.6(jiti@2.7.0)(terser@5.51.4)
     transitivePeerDependencies:
       - '@devframes/agentic'
       - cac
@@ -7255,14 +7258,14 @@ snapshots:
       http-shutdown: 1.2.2
       jiti: 1.21.7
       mlly: 1.8.2
-      node-forge: 1.4.3
+      node-forge: 1.6.0
       pathe: 1.1.2
       std-env: 3.10.0
       ufo: 1.6.4
       untun: 0.1.3
       uqr: 0.1.3
 
-  '@vinxi/plugin-directives@0.5.1(vinxi@0.5.11(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(db0@0.3.4)(ioredis@5.11.1)(jiti@2.7.0)(oxc-parser@0.153.0)(srvx@1.0.8)(terser@5.51.2))':
+  '@vinxi/plugin-directives@0.5.1(vinxi@0.5.11(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(db0@0.3.4)(ioredis@5.11.1)(jiti@2.7.0)(oxc-parser@0.153.0)(srvx@1.0.8)(terser@5.51.4))':
     dependencies:
       '@babel/parser': 7.29.13
       acorn: 8.19.0
@@ -7273,18 +7276,18 @@ snapshots:
       magicast: 0.2.11
       recast: 0.23.21
       tslib: 2.9.1
-      vinxi: 0.5.11(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(db0@0.3.4)(ioredis@5.11.1)(jiti@2.7.0)(oxc-parser@0.153.0)(srvx@1.0.8)(terser@5.51.2)
+      vinxi: 0.5.11(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(db0@0.3.4)(ioredis@5.11.1)(jiti@2.7.0)(oxc-parser@0.153.0)(srvx@1.0.8)(terser@5.51.4)
 
-  '@vinxi/server-components@0.5.1(vinxi@0.5.11(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(db0@0.3.4)(ioredis@5.11.1)(jiti@2.7.0)(oxc-parser@0.153.0)(srvx@1.0.8)(terser@5.51.2))':
+  '@vinxi/server-components@0.5.1(vinxi@0.5.11(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(db0@0.3.4)(ioredis@5.11.1)(jiti@2.7.0)(oxc-parser@0.153.0)(srvx@1.0.8)(terser@5.51.4))':
     dependencies:
-      '@vinxi/plugin-directives': 0.5.1(vinxi@0.5.11(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(db0@0.3.4)(ioredis@5.11.1)(jiti@2.7.0)(oxc-parser@0.153.0)(srvx@1.0.8)(terser@5.51.2))
+      '@vinxi/plugin-directives': 0.5.1(vinxi@0.5.11(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(db0@0.3.4)(ioredis@5.11.1)(jiti@2.7.0)(oxc-parser@0.153.0)(srvx@1.0.8)(terser@5.51.4))
       acorn: 8.19.0
       acorn-loose: 8.5.2
       acorn-typescript: 1.4.13(acorn@8.19.0)
       astring: 1.9.0
       magicast: 0.2.11
       recast: 0.23.21
-      vinxi: 0.5.11(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(db0@0.3.4)(ioredis@5.11.1)(jiti@2.7.0)(oxc-parser@0.153.0)(srvx@1.0.8)(terser@5.51.2)
+      vinxi: 0.5.11(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(db0@0.3.4)(ioredis@5.11.1)(jiti@2.7.0)(oxc-parser@0.153.0)(srvx@1.0.8)(terser@5.51.4)
 
   abbrev@3.0.1: {}
 
@@ -7690,7 +7693,7 @@ snapshots:
 
   croner@10.0.1: {}
 
-  cross-spawn@7.0.6:
+  cross-spawn@7.1.2:
     dependencies:
       path-key: 3.1.1
       shebang-command: 2.0.0
@@ -7996,7 +7999,7 @@ snapshots:
 
   diff@8.0.4: {}
 
-  dompurify@3.4.17:
+  dompurify@3.5.2:
     optionalDependencies:
       '@types/trusted-types': 2.0.7
 
@@ -8226,7 +8229,7 @@ snapshots:
 
   execa@8.0.1:
     dependencies:
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       get-stream: 8.0.1
       human-signals: 5.0.0
       is-stream: 3.0.0
@@ -8286,7 +8289,7 @@ snapshots:
 
   foreground-child@3.3.1:
     dependencies:
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       signal-exit: 4.1.0
 
   fresh@0.5.2: {}
@@ -8748,7 +8751,7 @@ snapshots:
 
   jsonpointer@5.0.1: {}
 
-  katex@0.16.47:
+  katex@0.18.4:
     dependencies:
       commander: 8.3.0
 
@@ -8781,7 +8784,7 @@ snapshots:
       h3: 1.15.11
       http-shutdown: 1.2.2
       jiti: 2.7.0
-      node-forge: 1.4.3
+      node-forge: 1.6.0
       pathe: 2.0.3
       std-env: 4.3.0
       tinyclip: 0.1.15
@@ -9001,10 +9004,10 @@ snapshots:
       d3-sankey: 0.12.3
       dagre-d3-es: 7.0.14
       dayjs: 1.11.23
-      dompurify: 3.4.17
+      dompurify: 3.5.2
       es-toolkit: 1.53.2
       fastdom: 1.0.12
-      katex: 0.16.47
+      katex: 0.18.4
       khroma: 2.1.0
       marked: 16.4.2
       roughjs: 4.6.6
@@ -9103,7 +9106,7 @@ snapshots:
     dependencies:
       '@types/katex': 0.16.8
       devlop: 1.1.0
-      katex: 0.16.47
+      katex: 0.18.4
       micromark-factory-space: 2.1.0
       micromark-util-character: 2.1.1
       micromark-util-symbol: 2.0.1
@@ -9284,7 +9287,7 @@ snapshots:
 
   nanoid@6.0.2: {}
 
-  nitropack@2.13.6(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(oxc-parser@0.153.0)(srvx@1.0.8)(vite@6.4.5(jiti@2.7.0)(terser@5.51.2)):
+  nitropack@2.13.6(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(oxc-parser@0.153.0)(srvx@1.0.8)(vite@6.4.6(jiti@2.7.0)(terser@5.51.4)):
     dependencies:
       '@cloudflare/kv-asset-handler': 0.4.2
       '@rollup/plugin-alias': 6.0.1(rollup@4.68.0)
@@ -9349,7 +9352,7 @@ snapshots:
       uncrypto: 0.1.3
       unctx: 2.5.0
       unenv: 2.0.0-rc.24
-      unimport: 6.5.0(esbuild@0.28.2)(oxc-parser@0.153.0)(rollup@4.68.0)(vite@6.4.5(jiti@2.7.0)(terser@5.51.2))
+      unimport: 6.5.0(esbuild@0.28.2)(oxc-parser@0.153.0)(rollup@4.68.0)(vite@6.4.6(jiti@2.7.0)(terser@5.51.4))
       unplugin-utils: 0.3.2
       unstorage: 1.17.6(db0@0.3.4)(ioredis@5.11.1)
       untyped: 2.0.0
@@ -9405,7 +9408,7 @@ snapshots:
     dependencies:
       whatwg-url: 5.0.0
 
-  node-forge@1.4.3: {}
+  node-forge@1.6.0: {}
 
   node-gyp-build@4.8.4: {}
 
@@ -10294,7 +10297,7 @@ snapshots:
       - bare-buffer
       - react-native-b4a
 
-  tar@7.5.22:
+  tar@7.5.24:
     dependencies:
       '@isaacs/fs-minipass': 4.0.1
       chownr: 3.0.0
@@ -10323,7 +10326,7 @@ snapshots:
       solid-js: 1.9.18
       solid-use: 0.9.1(solid-js@1.9.18)
 
-  terser@5.51.2:
+  terser@5.51.4:
     dependencies:
       '@jridgewell/source-map': 0.3.11
       acorn: 8.19.0
@@ -10473,7 +10476,7 @@ snapshots:
       trough: 2.2.0
       vfile: 6.0.3
 
-  unimport@6.5.0(esbuild@0.28.2)(oxc-parser@0.153.0)(rollup@4.68.0)(vite@6.4.5(jiti@2.7.0)(terser@5.51.2)):
+  unimport@6.5.0(esbuild@0.28.2)(oxc-parser@0.153.0)(rollup@4.68.0)(vite@6.4.6(jiti@2.7.0)(terser@5.51.4)):
     dependencies:
       acorn: 8.19.0
       escape-string-regexp: 5.0.0
@@ -10487,7 +10490,7 @@ snapshots:
       scule: 1.3.0
       strip-literal: 4.0.0
       tinyglobby: 0.2.17
-      unplugin: 3.7.0(esbuild@0.28.2)(rollup@4.68.0)(vite@6.4.5(jiti@2.7.0)(terser@5.51.2))
+      unplugin: 3.7.0(esbuild@0.28.2)(rollup@4.68.0)(vite@6.4.6(jiti@2.7.0)(terser@5.51.4))
       unplugin-utils: 0.3.2
     optionalDependencies:
       oxc-parser: 0.153.0
@@ -10536,7 +10539,7 @@ snapshots:
 
   universalify@2.0.1: {}
 
-  unocss@66.12.0(@oxc-project/types@0.153.0)(cac@7.1.0)(rollup@4.68.0)(srvx@1.0.8)(vite@6.4.5(jiti@2.7.0)(terser@5.51.2)):
+  unocss@66.12.0(@oxc-project/types@0.153.0)(cac@7.1.0)(rollup@4.68.0)(srvx@1.0.8)(vite@6.4.6(jiti@2.7.0)(terser@5.51.4)):
     dependencies:
       '@unocss/cli': 66.12.0
       '@unocss/core': 66.12.0
@@ -10555,7 +10558,7 @@ snapshots:
       '@unocss/transformer-compile-class': 66.12.0
       '@unocss/transformer-directives': 66.12.0
       '@unocss/transformer-variant-group': 66.12.0
-      '@unocss/vite': 66.12.0(cac@7.1.0)(srvx@1.0.8)(vite@6.4.5(jiti@2.7.0)(terser@5.51.2))
+      '@unocss/vite': 66.12.0(cac@7.1.0)(srvx@1.0.8)(vite@6.4.6(jiti@2.7.0)(terser@5.51.4))
     transitivePeerDependencies:
       - '@devframes/agentic'
       - '@oxc-project/types'
@@ -10578,7 +10581,7 @@ snapshots:
       picomatch: 4.0.7
       webpack-virtual-modules: 0.6.2
 
-  unplugin@3.7.0(esbuild@0.28.2)(rollup@4.68.0)(vite@6.4.5(jiti@2.7.0)(terser@5.51.2)):
+  unplugin@3.7.0(esbuild@0.28.2)(rollup@4.68.0)(vite@6.4.6(jiti@2.7.0)(terser@5.51.4)):
     dependencies:
       '@jridgewell/remapping': 2.3.5
       '@rolldown/pluginutils': 1.0.1
@@ -10587,7 +10590,7 @@ snapshots:
     optionalDependencies:
       esbuild: 0.28.2
       rollup: 4.68.0
-      vite: 6.4.5(jiti@2.7.0)(terser@5.51.2)
+      vite: 6.4.6(jiti@2.7.0)(terser@5.51.4)
 
   unstorage@1.17.6(db0@0.3.4)(ioredis@5.11.1):
     dependencies:
@@ -10659,7 +10662,7 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.4
 
-  vinxi@0.5.11(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(db0@0.3.4)(ioredis@5.11.1)(jiti@2.7.0)(oxc-parser@0.153.0)(srvx@1.0.8)(terser@5.51.2):
+  vinxi@0.5.11(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(db0@0.3.4)(ioredis@5.11.1)(jiti@2.7.0)(oxc-parser@0.153.0)(srvx@1.0.8)(terser@5.51.4):
     dependencies:
       '@babel/core': 7.29.13
       '@babel/plugin-syntax-jsx': 7.29.7(@babel/core@7.29.13)
@@ -10680,7 +10683,7 @@ snapshots:
       hookable: 5.5.3
       http-proxy: 1.18.1
       micromatch: 4.0.8
-      nitropack: 2.13.6(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(oxc-parser@0.153.0)(srvx@1.0.8)(vite@6.4.5(jiti@2.7.0)(terser@5.51.2))
+      nitropack: 2.13.6(@parcel/watcher@2.6.0)(bare-buffer@3.7.1)(oxc-parser@0.153.0)(srvx@1.0.8)(vite@6.4.6(jiti@2.7.0)(terser@5.51.4))
       node-fetch-native: 1.6.7
       path-to-regexp: 6.3.0
       pathe: 1.1.2
@@ -10693,7 +10696,7 @@ snapshots:
       unctx: 2.5.0
       unenv: 1.10.0
       unstorage: 1.17.6(db0@0.3.4)(ioredis@5.11.1)
-      vite: 6.4.5(jiti@2.7.0)(terser@5.51.2)
+      vite: 6.4.6(jiti@2.7.0)(terser@5.51.4)
       zod: 4.6.7
     transitivePeerDependencies:
       - '@azure/app-configuration'
@@ -10750,18 +10753,18 @@ snapshots:
       - xml2js
       - yaml
 
-  vite-plugin-pwa@1.3.0(vite@6.4.5(jiti@2.7.0)(terser@5.51.2))(workbox-build@7.4.1(@types/babel__core@7.20.5))(workbox-window@7.4.1):
+  vite-plugin-pwa@1.3.0(vite@6.4.6(jiti@2.7.0)(terser@5.51.4))(workbox-build@7.4.1(@types/babel__core@7.20.5))(workbox-window@7.4.1):
     dependencies:
       debug: 4.4.3
       pretty-bytes: 6.1.1
       tinyglobby: 0.2.17
-      vite: 6.4.5(jiti@2.7.0)(terser@5.51.2)
+      vite: 6.4.6(jiti@2.7.0)(terser@5.51.4)
       workbox-build: 7.4.1(@types/babel__core@7.20.5)
       workbox-window: 7.4.1
     transitivePeerDependencies:
       - supports-color
 
-  vite-plugin-solid@2.11.15(solid-js@1.9.18)(vite@6.4.5(jiti@2.7.0)(terser@5.51.2)):
+  vite-plugin-solid@2.11.15(solid-js@1.9.18)(vite@6.4.6(jiti@2.7.0)(terser@5.51.4)):
     dependencies:
       '@babel/core': 7.29.13
       '@types/babel__core': 7.20.5
@@ -10769,12 +10772,12 @@ snapshots:
       merge-anything: 5.1.7
       solid-js: 1.9.18
       solid-refresh: 0.6.3(solid-js@1.9.18)
-      vite: 6.4.5(jiti@2.7.0)(terser@5.51.2)
-      vitefu: 1.1.3(vite@6.4.5(jiti@2.7.0)(terser@5.51.2))
+      vite: 6.4.6(jiti@2.7.0)(terser@5.51.4)
+      vitefu: 1.1.3(vite@6.4.6(jiti@2.7.0)(terser@5.51.4))
     transitivePeerDependencies:
       - supports-color
 
-  vite@6.4.5(jiti@2.7.0)(terser@5.51.2):
+  vite@6.4.6(jiti@2.7.0)(terser@5.51.4):
     dependencies:
       esbuild: 0.25.12
       fdir: 6.5.0(picomatch@4.0.7)
@@ -10785,11 +10788,11 @@ snapshots:
     optionalDependencies:
       fsevents: 2.3.3
       jiti: 2.7.0
-      terser: 5.51.2
+      terser: 5.51.4
 
-  vitefu@1.1.3(vite@6.4.5(jiti@2.7.0)(terser@5.51.2)):
+  vitefu@1.1.3(vite@6.4.6(jiti@2.7.0)(terser@5.51.4)):
     optionalDependencies:
-      vite: 6.4.5(jiti@2.7.0)(terser@5.51.2)
+      vite: 6.4.6(jiti@2.7.0)(terser@5.51.4)
 
   w3c-keyname@2.2.8: {}
 
