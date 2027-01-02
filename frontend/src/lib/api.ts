@@ -881,34 +881,40 @@ export class ApiClient {
   }
 
   async downloadDocumentAsPdf(filename: string, content: string) {
-    const [{ marked }, { default: mermaid }, { default: katex }, Prism] =
-      await Promise.all([
-        import("marked"),
-        import("mermaid"),
-        import("katex"),
-        import("prismjs").then(async (m) => {
-          // Load common language grammars
-          await Promise.allSettled([
-            import("prismjs/components/prism-javascript" as string),
-            import("prismjs/components/prism-typescript" as string),
-            import("prismjs/components/prism-jsx" as string),
-            import("prismjs/components/prism-tsx" as string),
-            import("prismjs/components/prism-css" as string),
-            import("prismjs/components/prism-json" as string),
-            import("prismjs/components/prism-bash" as string),
-            import("prismjs/components/prism-python" as string),
-            import("prismjs/components/prism-rust" as string),
-            import("prismjs/components/prism-go" as string),
-            import("prismjs/components/prism-sql" as string),
-            import("prismjs/components/prism-yaml" as string),
-            import("prismjs/components/prism-markdown" as string),
-            import("prismjs/components/prism-java" as string),
-            import("prismjs/components/prism-c" as string),
-            import("prismjs/components/prism-cpp" as string),
-          ]);
-          return m.default;
-        }),
-      ]);
+    const [
+      { marked },
+      { default: mermaid },
+      { default: katex },
+      { default: DOMPurify },
+      Prism,
+    ] = await Promise.all([
+      import("marked"),
+      import("mermaid"),
+      import("katex"),
+      import("dompurify"),
+      import("prismjs").then(async (m) => {
+        // Load common language grammars
+        await Promise.allSettled([
+          import("prismjs/components/prism-javascript" as string),
+          import("prismjs/components/prism-typescript" as string),
+          import("prismjs/components/prism-jsx" as string),
+          import("prismjs/components/prism-tsx" as string),
+          import("prismjs/components/prism-css" as string),
+          import("prismjs/components/prism-json" as string),
+          import("prismjs/components/prism-bash" as string),
+          import("prismjs/components/prism-python" as string),
+          import("prismjs/components/prism-rust" as string),
+          import("prismjs/components/prism-go" as string),
+          import("prismjs/components/prism-sql" as string),
+          import("prismjs/components/prism-yaml" as string),
+          import("prismjs/components/prism-markdown" as string),
+          import("prismjs/components/prism-java" as string),
+          import("prismjs/components/prism-c" as string),
+          import("prismjs/components/prism-cpp" as string),
+        ]);
+        return m.default;
+      }),
+    ]);
 
     let html = await marked.parse(content);
     const runId = Date.now().toString(36);
@@ -1149,12 +1155,25 @@ export class ApiClient {
       })
       .join("");
 
-    const title = filename.replace(/\.md$/, "");
+    const safeHtml = DOMPurify.sanitize(finalHtml);
+    const title = filename
+      .replace(/\.md$/, "")
+      .replace(/[&<>"']/g, (char) => {
+        const entities: Record<string, string> = {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        };
+        return entities[char];
+      });
+    const scriptNonce = crypto.randomUUID();
     const htmlDocument = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob: *;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${scriptNonce}'; img-src data: blob: *;" />
   <title>${title}</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
@@ -1222,9 +1241,9 @@ export class ApiClient {
       pre { white-space: pre-wrap; word-break: break-word; }
     }
   </style>
-<script>window.onload = function() { window.print(); };</script>
+<script nonce="${scriptNonce}">window.onload = function() { window.print(); };</script>
 </head>
-<body>${finalHtml}</body>
+<body>${safeHtml}</body>
 </html>`;
 
     const blob = new Blob([htmlDocument], { type: "text/html;charset=utf-8" });
