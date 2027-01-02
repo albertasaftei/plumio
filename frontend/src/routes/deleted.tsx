@@ -1,4 +1,5 @@
-import { createSignal, For, Show, onMount } from "solid-js";
+import { clientMount } from "~/lib/editorEffects";
+import { createSignal, For, Show } from "solid-js";
 import { useNavigate } from "@solidjs/router";
 import { api, type Document } from "~/lib/api";
 import Button from "~/components/Button";
@@ -30,7 +31,7 @@ export default function DeletedPage() {
     }
   };
 
-  onMount(async () => {
+  clientMount(async () => {
     // Validate session first
     const session = await api.validateSession();
     if (!session.valid) {

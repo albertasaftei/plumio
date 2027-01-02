@@ -1,9 +1,8 @@
+import { clientMount } from "~/lib/editorEffects";
 import {
   createSignal,
   For,
   Show,
-  onMount,
-  onCleanup,
   type Accessor,
 } from "solid-js";
 import { Popover } from "@kobalte/core/popover";
@@ -94,7 +93,7 @@ export default function TreeNode(props: TreeNodeProps) {
   const [isDragging, setIsDragging] = createSignal(false);
   let autoExpandTimer: number | undefined;
 
-  onMount(() => {
+  clientMount(() => {
     if (!rowRef) return;
     const el = rowRef;
 
@@ -172,12 +171,12 @@ export default function TreeNode(props: TreeNodeProps) {
       }),
     );
 
-    onCleanup(() => {
+    return () => {
       cleanup();
       if (autoExpandTimer) {
         clearTimeout(autoExpandTimer);
       }
-    });
+    };
   });
 
   return (
@@ -252,10 +251,7 @@ export default function TreeNode(props: TreeNodeProps) {
           </Show>
 
           <div
-            class="flex items-center gap-1 transition-opacity opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100"
-            classList={{
-              "lg:!opacity-100": props.openMenuPath() === props.node.path,
-            }}
+            class={`flex items-center gap-1 transition-opacity opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 ${props.openMenuPath() === props.node.path ? "lg:!opacity-100" : ""}`}
           >
             <Show when={!props.selectionMode?.()}>
               <Popover

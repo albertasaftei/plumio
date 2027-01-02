@@ -1,5 +1,5 @@
 import { $prose } from "@milkdown/utils";
-import { Plugin, PluginKey } from "@milkdown/prose/state";
+import { Plugin, PluginKey, Selection } from "@milkdown/prose/state";
 
 /**
  * Plugin to handle exiting highlight marks when pressing arrow keys at boundaries
@@ -55,9 +55,7 @@ export const exitMarkKeymap = $prose(() => {
               tr.insertText(" ", pos);
               tr.removeMark(pos, pos + 1, markType);
               const newPos = pos + 1;
-              tr.setSelection(
-                selection.constructor.near(tr.doc.resolve(newPos)),
-              );
+              tr.setSelection(Selection.near(tr.doc.resolve(newPos)));
               view.dispatch(tr);
               return true; // Prevent default arrow behavior
             }
@@ -69,7 +67,7 @@ export const exitMarkKeymap = $prose(() => {
             tr.insertText(" ", pos);
             tr.removeMark(pos, pos + 1, markType);
             const newPos = pos + 1;
-            tr.setSelection(selection.constructor.near(tr.doc.resolve(newPos)));
+            tr.setSelection(Selection.near(tr.doc.resolve(newPos)));
             view.dispatch(tr);
             return true; // Prevent default arrow behavior
           }

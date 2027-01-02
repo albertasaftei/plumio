@@ -5,6 +5,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      target: ${PLUMIO_WEB_TARGET:-production}
     container_name: plumio
     restart: unless-stopped
     ports:
@@ -31,7 +32,7 @@ services:
     networks:
       - plumio-network
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3001/api/health"]
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]
       interval: 5m
       timeout: 10s
       retries: 3

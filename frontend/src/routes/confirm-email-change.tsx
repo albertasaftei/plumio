@@ -1,4 +1,5 @@
-import { createSignal, onMount, Show } from "solid-js";
+import { clientMount } from "~/lib/editorEffects";
+import { createSignal, Show } from "solid-js";
 import { useSearchParams } from "@solidjs/router";
 import { api } from "~/lib/api";
 import Logo from "~/components/Logo";
@@ -12,7 +13,7 @@ export default function ConfirmEmailChange() {
   const [error, setError] = createSignal("");
   const [tokenMissing, setTokenMissing] = createSignal(false);
 
-  onMount(async () => {
+  clientMount(async () => {
     const rawToken = searchParams.token;
     const token = Array.isArray(rawToken) ? rawToken[0] : rawToken;
     if (!token) {

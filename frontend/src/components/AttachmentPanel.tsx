@@ -1,5 +1,6 @@
-import { Component, createSignal, createEffect, For, Show } from "solid-js";
+import { type Component, createSignal, For, Show } from "solid-js";
 import { api } from "~/lib/api";
+import { editorEffect } from "~/lib/editorEffects";
 
 interface Attachment {
   id: number;
@@ -17,6 +18,7 @@ interface AttachmentPanelProps {
   documentPath: string;
   onInsert: (url: string, filename: string, isImage: boolean) => void;
   onClose: () => void;
+  onCountChange?: (count: number) => void;
 }
 
 function formatBytes(bytes: number): string {
@@ -82,6 +84,7 @@ const AttachmentPanel: Component<AttachmentPanelProps> = (props) => {
         }),
       );
       setAttachments(withUrls);
+      props.onCountChange?.(withUrls.length);
     } catch (err: any) {
       setError(err.message || "Failed to load attachments");
     } finally {
@@ -89,8 +92,8 @@ const AttachmentPanel: Component<AttachmentPanelProps> = (props) => {
     }
   };
 
-  createEffect(() => {
-    if (props.show && props.documentPath) {
+  editorEffect(() => props.show && props.documentPath, (path) => {
+    if (path) {
       loadAttachments();
     }
   });
@@ -115,7 +118,7 @@ const AttachmentPanel: Component<AttachmentPanelProps> = (props) => {
     if (!confirm(`Delete "${attachment.original_name}"?`)) return;
     try {
       await api.deleteAttachment(attachment.path);
-      setAttachments((prev) => prev.filter((a) => a.id !== attachment.id));
+      await loadAttachments();
     } catch (err: any) {
       setError(err.message || "Failed to delete");
     }
@@ -190,7 +193,11 @@ const AttachmentPanel: Component<AttachmentPanelProps> = (props) => {
           type="file"
           multiple
           class="hidden"
-          onChange={(e) => handleUpload(e.currentTarget.files)}
+          aria-label="Upload attachments"
+          onChange={(e) => {
+            void handleUpload(e.currentTarget.files);
+            e.currentTarget.value = "";
+          }}
         />
 
         {/* Body */}
@@ -241,8 +248,9 @@ const AttachmentPanel: Component<AttachmentPanelProps> = (props) => {
 
                     {/* Name + size */}
                     <div class="flex flex-col min-w-0 flex-1">
-                      <span
-                        class="text-xs text-body truncate max-w-[120px] cursor-pointer hover:text-[var(--color-primary)]"
+                      <button
+                        type="button"
+                        class="text-left text-xs text-body truncate max-w-[120px] cursor-pointer hover:text-[var(--color-primary)]"
                         title={
                           isInlineRenderable(attachment.mime_type)
                             ? `Insert ${attachment.original_name}`
@@ -251,7 +259,7 @@ const AttachmentPanel: Component<AttachmentPanelProps> = (props) => {
                         onClick={() => handleInsert(attachment)}
                       >
                         {attachment.original_name}
-                      </span>
+                      </button>
                       <span class="text-[10px] text-muted-body">
                         {formatBytes(attachment.size)}
                         {!isInlineRenderable(attachment.mime_type) && (

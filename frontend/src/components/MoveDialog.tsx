@@ -1,4 +1,5 @@
-import { createSignal, createMemo, createEffect, For, Show } from "solid-js";
+import { createSignal, createMemo, For, Show } from "solid-js";
+import { editorEffect } from "~/lib/editorEffects";
 import AlertDialog from "./AlertDialog";
 import Button from "./Button";
 import type { Document } from "~/lib/api";
@@ -122,8 +123,8 @@ export default function MoveDialog(props: Readonly<MoveDialogProps>) {
   };
 
   // Auto-reset when dialog opens
-  createEffect(() => {
-    if (props.isOpen) {
+  editorEffect(() => props.isOpen, (open) => {
+    if (open) {
       handleOpen();
     }
   });
@@ -144,8 +145,8 @@ export default function MoveDialog(props: Readonly<MoveDialogProps>) {
           size="sm"
           fullWidth
           role="treeitem"
-          aria-selected={isSelected()}
-          aria-disabled={isDisabled()}
+          aria-selected={isSelected() ? "true" : "false"}
+          aria-disabled={isDisabled() ? "true" : "false"}
           disabled={isDisabled()}
           onClick={(e) => {
             if (!isDisabled()) {
@@ -307,7 +308,7 @@ export default function MoveDialog(props: Readonly<MoveDialogProps>) {
             size="sm"
             fullWidth
             role="treeitem"
-            aria-selected={resolvedSelection() === "/"}
+            aria-selected={resolvedSelection() === "/" ? "true" : "false"}
             onClick={() => setSelectedDestination("/")}
             class={`text-left ${
               resolvedSelection() === "/"

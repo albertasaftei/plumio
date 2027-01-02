@@ -1,3 +1,4 @@
+import { conditionalClasses } from "~/utils/conditionalClasses";
 import { Show, For } from "solid-js";
 import Button from "~/components/Button";
 import AlertDialog from "~/components/AlertDialog";
@@ -96,11 +97,10 @@ export default function WebhookFormDialog(props: WebhookFormDialogProps) {
               class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-body hover:text-body"
             >
               <div
-                class="w-4 h-4"
-                classList={{
+                class={conditionalClasses("w-4 h-4", {
                   "i-carbon-view": !props.showSecret,
                   "i-carbon-view-off": props.showSecret,
-                }}
+                })}
               />
             </button>
           </div>
@@ -127,12 +127,11 @@ export default function WebhookFormDialog(props: WebhookFormDialogProps) {
                       class="flex items-center gap-2 mb-2 text-sm font-medium text-body hover:text-primary cursor-pointer transition-colors"
                     >
                       <div
-                        class="w-4 h-4 flex-shrink-0"
-                        classList={{
+                        class={conditionalClasses("w-4 h-4 flex-shrink-0", {
                           "i-carbon-checkbox-checked text-primary":
                             groupSelected(),
                           "i-carbon-checkbox": !groupSelected(),
-                        }}
+                        })}
                       />
                       {t(group.label as any)}
                     </button>
@@ -147,13 +146,12 @@ export default function WebhookFormDialog(props: WebhookFormDialogProps) {
                               class="sr-only"
                             />
                             <div
-                              class="w-4 h-4 flex-shrink-0 transition-colors"
-                              classList={{
+                              class={conditionalClasses("w-4 h-4 flex-shrink-0 transition-colors", {
                                 "i-carbon-checkbox-checked text-primary":
                                   props.form.events.includes(event),
                                 "i-carbon-checkbox text-muted-body group-hover:text-body":
                                   !props.form.events.includes(event),
-                              }}
+                              })}
                             />
                             <span class="text-xs text-secondary-body font-mono">
                               {event}

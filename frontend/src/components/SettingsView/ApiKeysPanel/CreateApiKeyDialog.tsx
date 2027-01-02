@@ -1,3 +1,4 @@
+import { conditionalClasses } from "~/utils/conditionalClasses";
 import { Show, For, createMemo } from "solid-js";
 import Button from "~/components/Button";
 import AlertDialog from "~/components/AlertDialog";
@@ -102,12 +103,11 @@ export default function CreateApiKeyDialog(props: CreateApiKeyDialogProps) {
                       class="flex items-center gap-2 mb-2 text-sm font-medium text-body hover:text-primary cursor-pointer transition-colors"
                     >
                       <div
-                        class="w-4 h-4 flex-shrink-0"
-                        classList={{
+                        class={conditionalClasses("w-4 h-4 flex-shrink-0", {
                           "i-carbon-checkbox-checked text-primary":
                             groupSelected(),
                           "i-carbon-checkbox": !groupSelected(),
-                        }}
+                        })}
                       />
                       {t(group.labelKey as any)}
                     </button>
@@ -122,13 +122,12 @@ export default function CreateApiKeyDialog(props: CreateApiKeyDialogProps) {
                               class="sr-only"
                             />
                             <div
-                              class="w-4 h-4 flex-shrink-0 transition-colors"
-                              classList={{
+                              class={conditionalClasses("w-4 h-4 flex-shrink-0 transition-colors", {
                                 "i-carbon-checkbox-checked text-primary":
                                   props.permissions.includes(perm),
                                 "i-carbon-checkbox text-muted-body group-hover:text-body":
                                   !props.permissions.includes(perm),
-                              }}
+                              })}
                             />
                             <div class="flex-1 min-w-0">
                               <div class="text-xs text-secondary-body font-mono">

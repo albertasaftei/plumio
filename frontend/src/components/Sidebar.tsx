@@ -1,4 +1,5 @@
-import { Show, createMemo, createEffect, onCleanup, onMount } from "solid-js";
+import { clientMount, editorEffect } from "~/lib/editorEffects";
+import { Show, createMemo } from "solid-js";
 import { monitorForElements } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 import { extractInstruction } from "@atlaskit/pragmatic-drag-and-drop-hitbox/list-item";
 import AlertDialog from "./AlertDialog";
@@ -96,17 +97,17 @@ export default function Sidebar(_props: Readonly<SidebarProps>) {
   let newFolderInputRef: HTMLInputElement | undefined;
   let renameInputRef: HTMLInputElement | undefined;
 
-  onMount(() => {
+  clientMount(() => {
     refreshTags();
   });
 
-  createEffect(() => {
-    if (showFilterModal()) {
+  editorEffect(showFilterModal, (open) => {
+    if (open) {
       refreshTags();
     }
   });
 
-  onMount(() => {
+  clientMount(() => {
     const cleanup = monitorForElements({
       onDrop: ({ source, location }) => {
         const target = location.current.dropTargets[0];
@@ -134,23 +135,23 @@ export default function Sidebar(_props: Readonly<SidebarProps>) {
       },
     });
 
-    onCleanup(cleanup);
+    return cleanup;
   });
 
-  createEffect(() => {
-    if (showNewDocModal() && newDocInputRef) {
+  editorEffect(showNewDocModal, (open) => {
+    if (open) {
       setTimeout(() => newDocInputRef?.focus(), 0);
     }
   });
 
-  createEffect(() => {
-    if (showNewFolderModal() && newFolderInputRef) {
+  editorEffect(showNewFolderModal, (open) => {
+    if (open) {
       setTimeout(() => newFolderInputRef?.focus(), 0);
     }
   });
 
-  createEffect(() => {
-    if (showRenameModal() && renameInputRef) {
+  editorEffect(showRenameModal, (open) => {
+    if (open) {
       setTimeout(() => renameInputRef?.focus(), 0);
     }
   });
@@ -218,7 +219,7 @@ export default function Sidebar(_props: Readonly<SidebarProps>) {
     onViewDeleted: () => navigateAndClose(routes.deleted),
     onViewTags: () => navigateAndClose(routes.tags),
     onViewOrgs: () => navigateAndClose(routes.joinOrg),
-    onOrgSwitch: layout.loadAllDocuments,
+    beforeOrgSwitch: layout.canSwitchOrganization,
     collapsed: !layout.sidebarOpen(),
     onToggleCollapse: () => layout.setSidebarOpen(!layout.sidebarOpen()),
     onCreateDocument: layout.createDocument,

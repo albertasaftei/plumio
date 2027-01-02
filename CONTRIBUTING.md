@@ -34,6 +34,23 @@ openssl rand -hex 32  # ENCRYPTION_KEY
 docker-compose up -d
 ```
 
+#### Docker frontend upgrade and rollback
+
+`docker build .` and the Compose source build now select Solid 2. Both frontends use the same backend and `/data` layout. Stop the `plumio` service before taking a [filesystem backup](BACKUP.md) so the database and documents are captured together. Retain the existing `/data` mount, `JWT_SECRET`, and `ENCRYPTION_KEY` when replacing the container.
+
+To build SolidStart for rollback and select it in an existing Compose deployment, run these commands from the repository root using the existing Compose project and environment:
+
+```bash
+docker build --target solidstart-rollback -t plumio:solidstart-rollback .
+PLUMIO_IMAGE=plumio:solidstart-rollback docker compose up -d --pull never plumio
+```
+
+For deployments built from source with `docker-compose.local.yml`, use the existing project and select the rollback target directly:
+
+```bash
+PLUMIO_WEB_TARGET=solidstart-rollback docker compose -f docker-compose.local.yml up -d --build plumio
+```
+
 ### Default Ports
 
 - Frontend: 3000
@@ -49,11 +66,11 @@ docker-compose up -d
 ### Frontend
 
 - **Framework**: SolidJS
-- **Routing**: SolidStart
+- **Routing**: Solid Router
 - **Styling**: UnoCSS
 - **Markdown**: Milkdown Editor
 - **Icons**: @iconify-json/carbon
-- **Build**: Vinxi
+- **Build**: Vite for Solid 2, Vinxi for SolidStart rollback
 
 ### Backend
 

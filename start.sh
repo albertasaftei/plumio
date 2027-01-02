@@ -15,7 +15,7 @@ sleep 5
 # Start frontend
 echo "Starting frontend on port 3000..."
 cd /app/frontend
-PORT=3000 node .output/server/index.mjs &
+PORT=3000 node "${1:-.output/server/index.mjs}" &
 FRONTEND_PID=$!
 
 echo "Plumio started successfully!"

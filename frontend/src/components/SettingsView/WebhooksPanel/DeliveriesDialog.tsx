@@ -1,3 +1,4 @@
+import { conditionalClasses } from "~/utils/conditionalClasses";
 import { For, Show } from "solid-js";
 import AlertDialog from "~/components/AlertDialog";
 import { formatAbsoluteDate } from "~/utils/date.utils";
@@ -67,15 +68,14 @@ export default function DeliveriesDialog(props: DeliveriesDialogProps) {
                         </td>
                         <td class="py-2 pr-4">
                           <span
-                            class="px-2 py-0.5 rounded text-xs font-medium"
-                            classList={{
+                            class={conditionalClasses("px-2 py-0.5 rounded text-xs font-medium", {
                               "bg-green-500/20 text-green-400":
                                 d.status === "success",
                               "bg-red-500/20 text-red-400":
                                 d.status === "failed",
                               "bg-neutral-500/20 text-neutral-400":
                                 d.status === "pending",
-                            }}
+                            })}
                           >
                             {d.status}
                           </span>

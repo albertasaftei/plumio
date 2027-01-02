@@ -1,4 +1,4 @@
-import { Show, batch, type Accessor } from "solid-js";
+import { Show, type Accessor } from "solid-js";
 import { Popover } from "@kobalte/core/popover";
 import PopoverItem from "./PopoverItem";
 import ColorPicker from "./ColorPicker";
@@ -68,10 +68,8 @@ export default function DocumentMenuContent(props: DocumentMenuContentProps) {
         <PopoverItem
           onClick={(e) => {
             e.stopPropagation();
-            batch(() => {
-              props.onToggleFavorite!(!props.isFavorite);
-              props.onClose();
-            });
+            props.onToggleFavorite!(!props.isFavorite);
+            props.onClose();
           }}
         >
           <div
@@ -250,12 +248,10 @@ export default function DocumentMenuContent(props: DocumentMenuContentProps) {
       <Show when={props.onSetColor}>
         <div class="h-px bg-[var(--color-border)] my-1" />
         <ColorPicker
-          currentColor={props.color}
+          currentColor={props.color ?? undefined}
           onColorSelect={(color) => {
-            batch(() => {
-              props.onSetColor!(color);
-              props.onClose();
-            });
+            props.onSetColor!(color);
+            props.onClose();
           }}
         />
       </Show>

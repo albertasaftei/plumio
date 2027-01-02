@@ -1,4 +1,5 @@
 import { createContext, useContext } from "solid-js";
+import { contextProvider } from "~/lib/editorEffects";
 import type { Document } from "./api";
 
 // Keep context identity independent of the hot-reloaded layout component.
@@ -9,6 +10,8 @@ export interface AppLayoutContext {
   toggleExpandFolder: (path: string) => void;
   sidebarOpen: () => boolean;
   setSidebarOpen: (open: boolean) => void;
+  protectDocument: (path: string, isDirty: () => boolean) => () => void;
+  canSwitchOrganization: () => boolean;
   // Document creation
   createDocument: (name: string, folderPath?: string) => Promise<string>;
   createFolder: (name: string, parentPath?: string) => Promise<void>;
@@ -34,6 +37,7 @@ export interface AppLayoutContext {
 }
 
 export const AppLayoutContext = createContext<AppLayoutContext>();
+export const AppLayoutProvider = contextProvider(AppLayoutContext);
 
 export function useAppLayout() {
   const context = useContext(AppLayoutContext);

@@ -1,4 +1,5 @@
-import { createSignal, onMount } from "solid-js";
+import { clientMount } from "~/lib/editorEffects";
+import { createSignal } from "solid-js";
 import Homepage from "~/components/Homepage";
 import { useNavigate } from "@solidjs/router";
 import { api } from "~/lib/api";
@@ -14,7 +15,7 @@ export default function HomePageRoute() {
     {},
   );
 
-  onMount(async () => {
+  clientMount(async () => {
     // Session validation and document loading are handled by AppLayout.
     // Fetch only what the homepage needs beyond the document tree.
     const session = await api.validateSession();

@@ -1,4 +1,4 @@
-import type { JSX } from "solid-js";
+import type { JSX } from "~/lib/editorEffects";
 
 export interface AlertDialogProps {
   isOpen: boolean;

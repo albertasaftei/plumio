@@ -1,4 +1,5 @@
-import { createSignal, createEffect, For, Show, onMount } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
+import { clientMount, editorEffect } from "~/lib/editorEffects";
 import { api } from "~/lib/api";
 import Button from "../Button";
 import AlertDialog from "../AlertDialog";
@@ -51,16 +52,13 @@ export default function OrganizationPanel(props: OrganizationPanelProps) {
   const [orgAutoAccept, setOrgAutoAccept] = createSignal(false);
   const [savingDiscovery, setSavingDiscovery] = createSignal(false);
 
-  onMount(async () => {
+  clientMount(async () => {
     setMounted(true);
     const currentOrg = await api.getCurrentOrganization();
     setCurrentOrg(currentOrg);
     // Fetch admin status from server for security validation
     const adminStatus = await api.isOrgAdmin();
     setIsAdmin(adminStatus);
-    // Load members now that currentOrg is set (createEffect fires before onMount
-    // async continuation, so currentOrg() would be null there on first render)
-    await loadMembers();
     // Load discovery settings
     if (currentOrg?.id) {
       try {
@@ -109,13 +107,12 @@ export default function OrganizationPanel(props: OrganizationPanelProps) {
     }
   };
 
-  const loadMembers = async () => {
-    const org = currentOrg();
-    if (!org) return;
+  const loadMembers = async (orgId = currentOrg()?.id) => {
+    if (!orgId) return;
 
     setLoading(true);
     try {
-      const result = await api.listOrgMembers(org.id);
+      const result = await api.listOrgMembers(orgId);
       setMembers(result.members);
       // Detect if current user is the org owner
       const currentUserId = await api.getCurrentUserId();
@@ -129,11 +126,12 @@ export default function OrganizationPanel(props: OrganizationPanelProps) {
     }
   };
 
-  createEffect(() => {
-    if (props.isOpen) {
-      loadMembers();
-    }
-  });
+  editorEffect(
+    () => props.isOpen ? currentOrg()?.id : undefined,
+    (orgId) => {
+      if (orgId) void loadMembers(orgId);
+    },
+  );
 
   const handleAddMember = async (e: Event) => {
     e.preventDefault();
@@ -740,8 +738,8 @@ function JoinRequestsSection(props: JoinRequestsSectionProps) {
     }
   };
 
-  createEffect(() => {
-    if (props.orgId) {
+  editorEffect(() => props.orgId, (orgId) => {
+    if (orgId) {
       loadRequests();
     }
   });

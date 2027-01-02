@@ -1,4 +1,6 @@
-import { createSignal, onMount, For, Show } from "solid-js";
+import { conditionalClasses } from "~/utils/conditionalClasses";
+import { createSignal, For, Show } from "solid-js";
+import { clientMount } from "~/lib/editorEffects";
 import { api } from "~/lib/api";
 import Button from "~/components/Button";
 import AlertDialog from "~/components/AlertDialog";
@@ -53,7 +55,7 @@ export default function WebhooksPanel() {
   // Test ping
   const [testingId, setTestingId] = createSignal<number | null>(null);
 
-  onMount(async () => {
+  clientMount(async () => {
     await loadWebhooks();
   });
 
@@ -289,11 +291,10 @@ export default function WebhooksPanel() {
                   {/* Status dot */}
                   <div class="mt-1.5 flex-shrink-0">
                     <div
-                      class="w-2 h-2 rounded-full"
-                      classList={{
+                      class={conditionalClasses("w-2 h-2 rounded-full", {
                         "bg-green-400": wh.active === 1,
                         "bg-red-400": wh.active !== 1,
-                      }}
+                      })}
                       title={
                         wh.active === 1
                           ? t("webhooks.titleActive")

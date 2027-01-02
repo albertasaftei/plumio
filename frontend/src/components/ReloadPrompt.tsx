@@ -1,66 +1,74 @@
-import { createSignal, onMount, onCleanup, Show } from "solid-js";
+import { createSignal, Show } from "solid-js";
+import { clientMount } from "~/lib/editorEffects";
 
-export default function ReloadPrompt() {
+export default function ReloadPrompt(props: { workerUrl?: string }) {
   const [needRefresh, setNeedRefresh] = createSignal(false);
   const [offlineReady, setOfflineReady] = createSignal(false);
   let registration: ServiceWorkerRegistration | undefined;
+  let reloading = false;
 
-  onMount(() => {
+  clientMount(() => {
     if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
 
-    // Listen for SW updates on the already-registered SW
-    navigator.serviceWorker.ready.then((reg) => {
+    let active = true;
+    let interval: ReturnType<typeof setInterval>;
+    let stopWatching = () => {};
+    let cleanupRegistration = () => {};
+    const hadController = Boolean(navigator.serviceWorker.controller);
+
+    const register = props.workerUrl
+      ? navigator.serviceWorker.register(props.workerUrl)
+      : navigator.serviceWorker.ready;
+    void register.then((reg) => {
+      if (!active) return;
       registration = reg;
+      if (reg.waiting) setNeedRefresh(true);
+      if (reg.active && !hadController) setOfflineReady(true);
+      interval = setInterval(() => void reg.update().catch(console.warn), 60 * 60 * 1000);
 
-      // Check for updates every hour
-      setInterval(() => reg.update(), 60 * 60 * 1000);
+      const onUpdate = () => {
+        stopWatching();
+        const worker = reg.installing;
+        if (!worker) return;
+        const onStateChange = () => {
+          if (worker.state !== "installed") return;
+          if (navigator.serviceWorker.controller) setNeedRefresh(true);
+          else setOfflineReady(true);
+        };
+        worker.addEventListener("statechange", onStateChange);
+        stopWatching = () => worker.removeEventListener("statechange", onStateChange);
+      };
+      reg.addEventListener("updatefound", onUpdate);
+      onUpdate();
+      cleanupRegistration = () => {
+        reg.removeEventListener("updatefound", onUpdate);
+        stopWatching();
+      };
+    }).catch(console.warn);
 
-      // If there's a waiting SW, a new version is available
-      if (reg.waiting) {
-        setNeedRefresh(true);
-      }
-
-      reg.addEventListener("updatefound", () => {
-        const newWorker = reg.installing;
-        if (!newWorker) return;
-
-        newWorker.addEventListener("statechange", () => {
-          if (newWorker.state === "installed") {
-            if (navigator.serviceWorker.controller) {
-              // New content available
-              setNeedRefresh(true);
-            } else {
-              // Content cached for offline
-              setOfflineReady(true);
-            }
-          }
-        });
-      });
-    });
-
-    // Reload on controller change (after skipWaiting)
-    let refreshing = false;
     const onControllerChange = () => {
-      if (refreshing) return;
-      refreshing = true;
-      window.location.reload();
+      if (reloading) window.location.reload();
     };
     navigator.serviceWorker.addEventListener(
       "controllerchange",
       onControllerChange
     );
 
-    onCleanup(() => {
+    return () => {
+      active = false;
+      clearInterval(interval);
+      cleanupRegistration();
       navigator.serviceWorker.removeEventListener(
         "controllerchange",
         onControllerChange
       );
-    });
+    };
   });
 
   const updateServiceWorker = () => {
     const waiting = registration?.waiting;
     if (waiting) {
+      reloading = true;
       waiting.postMessage({ type: "SKIP_WAITING" });
     }
   };
@@ -79,7 +87,7 @@ export default function ReloadPrompt() {
             <span class="text-sm font-medium">
               <Show
                 when={needRefresh()}
-                fallback="App ready to work offline"
+                fallback={props.workerUrl ? "Offline page ready" : "App ready to work offline"}
               >
                 New content available. Reload to update.
               </Show>

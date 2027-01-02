@@ -1,5 +1,7 @@
-import { createSignal, createEffect, For, Show, onMount } from "solid-js";
+import { clientMount } from "~/lib/editorEffects";
+import { createSignal, For, Show } from "solid-js";
 import { api } from "~/lib/api";
+import { routes } from "~/routes";
 import "~/styles/animations.css";
 
 interface Organization {
@@ -11,7 +13,7 @@ interface Organization {
 }
 
 interface OrganizationSelectorProps {
-  onSwitch?: () => void;
+  beforeSwitch?: () => boolean;
   fullWidth?: boolean;
 }
 
@@ -39,12 +41,12 @@ export default function OrganizationSelector(props: OrganizationSelectorProps) {
     }
   };
 
-  onMount(() => {
+  clientMount(() => {
     loadOrganizations();
   });
 
   const handleSwitch = async (orgId: number) => {
-    if (loading()) return;
+    if (loading() || props.beforeSwitch?.() === false) return;
 
     setLoading(true);
     try {
@@ -58,11 +60,7 @@ export default function OrganizationSelector(props: OrganizationSelectorProps) {
 
       setIsOpen(false);
 
-      // Trigger refresh callback
-      props.onSwitch?.();
-
-      // Reload page to refresh all data
-      window.location.reload();
+      window.location.assign(routes.homepage);
     } catch (error) {
       console.error("Failed to switch organization:", error);
       alert("Failed to switch organization");

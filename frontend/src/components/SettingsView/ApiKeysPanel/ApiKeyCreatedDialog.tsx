@@ -46,7 +46,7 @@ export default function ApiKeyCreatedDialog(props: ApiKeyCreatedDialogProps) {
           <input
             id="api-key-value"
             type="text"
-            readOnly
+            readonly
             value={props.keyValue}
             class="flex-1 px-3 py-2 bg-base border border-base rounded-md text-body text-sm font-mono focus:outline-none select-all"
             onClick={(e) => e.currentTarget.select()}

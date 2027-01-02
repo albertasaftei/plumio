@@ -1,4 +1,5 @@
-import { Show, createSignal, onMount } from "solid-js";
+import { Show, createSignal } from "solid-js";
+import { clientMount } from "~/lib/editorEffects";
 import { api } from "~/lib/api";
 import { useI18n } from "~/i18n";
 
@@ -10,7 +11,7 @@ const BuildInformation = () => {
     releaseUrl: string | null;
   } | null>(null);
 
-  onMount(() => {
+  clientMount(() => {
     api
       .checkVersion()
       .then(setVersionInfo)

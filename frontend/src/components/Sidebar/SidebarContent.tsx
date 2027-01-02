@@ -1,4 +1,5 @@
-import { For, Show, createSignal, onMount, type Accessor } from "solid-js";
+import { clientMount } from "~/lib/editorEffects";
+import { For, Show, createSignal, type Accessor } from "solid-js";
 import Button from "../Button";
 import AlertDialog from "../AlertDialog";
 import OrganizationSelector from "../OrganizationSelector";
@@ -25,7 +26,7 @@ interface SidebarContentProps {
   onViewDeleted: () => void;
   onViewTags: () => void;
   onViewOrgs: () => void;
-  onOrgSwitch: () => void;
+  beforeOrgSwitch: () => boolean;
   onCreateDocument: (name: string, folderPath?: string) => void;
   onCreateFolder: (name: string, parentPath?: string) => void;
   onDeleteItem: (path: string) => void;
@@ -95,7 +96,7 @@ export default function SidebarContent(props: SidebarContentProps) {
     setSelectedPaths(new Set<string>());
   };
 
-  onMount(() => {
+  clientMount(() => {
     api
       .checkVersion()
       .then(setVersionInfo)
@@ -205,7 +206,7 @@ export default function SidebarContent(props: SidebarContentProps) {
                 </Button>
               </div>
               <div class="pb-4">
-                <OrganizationSelector onSwitch={props.onOrgSwitch} fullWidth />
+                <OrganizationSelector beforeSwitch={props.beforeOrgSwitch} fullWidth />
               </div>
 
               <div class="flex gap-2">

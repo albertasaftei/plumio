@@ -1,6 +1,7 @@
+import { clientMount } from "~/lib/editorEffects";
 import { tagSearchHref } from "~/utils/search-query";
-import { createSignal, For, Show, onMount } from "solid-js";
-import { A, useNavigate } from "@solidjs/router";
+import { createSignal, For, Show } from "solid-js";
+import { useNavigate } from "@solidjs/router";
 import { api } from "~/lib/api";
 import Button from "~/components/Button";
 import AlertDialog from "~/components/AlertDialog";
@@ -38,7 +39,7 @@ export default function TagsPage() {
     }
   };
 
-  onMount(async () => {
+  clientMount(async () => {
     const session = await api.validateSession();
     if (!session.valid) {
       navigate(routes.login);
@@ -165,9 +166,9 @@ export default function TagsPage() {
                     }}
                   />
                   <div class="min-w-0 flex-1">
-                    <A href={tagSearchHref(tag.name)} class="block text-body font-medium truncate mb-1 hover:underline focus-ring rounded-sm">
+                    <a href={tagSearchHref(tag.name)} class="block text-body font-medium truncate mb-1 hover:underline focus-ring rounded-sm">
                       {tag.name}
-                    </A>
+                    </a>
                     <Show when={tag.description}>
                       <p class="text-xs text-muted-body truncate">
                         {tag.description}
@@ -178,10 +179,10 @@ export default function TagsPage() {
 
                 <div class="flex items-center gap-3 w-full sm:w-auto">
                   {/* Document count */}
-                  <A href={tagSearchHref(tag.name)} aria-label={t("search.viewTag", { tag: tag.name })} class="flex items-center gap-1 text-sm text-muted-body mr-auto sm:mr-0 hover:underline focus-ring rounded-sm">
+                  <a href={tagSearchHref(tag.name)} aria-label={t("search.viewTag", { tag: tag.name })} class="flex items-center gap-1 text-sm text-muted-body mr-auto sm:mr-0 hover:underline focus-ring rounded-sm">
                     <div class="i-carbon-document w-4 h-4" />
                     <span class="tabular-nums">{tag.document_count}</span>
-                  </A>
+                  </a>
 
                   <Button
                     onClick={() => openEdit(tag)}
@@ -231,7 +232,7 @@ export default function TagsPage() {
               ref={nameInputRef}
               type="text"
               placeholder={t("tags.formNamePlaceholder")}
-              maxLength={50}
+              maxlength={50}
               value={tagName()}
               onInput={(e) => {
                 setTagName(e.currentTarget.value);
@@ -249,7 +250,7 @@ export default function TagsPage() {
             <input
               type="text"
               placeholder={t("tags.formDescriptionPlaceholder")}
-              maxLength={200}
+              maxlength={200}
               value={tagDescription()}
               onInput={(e) => setTagDescription(e.currentTarget.value)}
               class="w-full px-3 py-2 bg-base border border-base rounded-lg text-body placeholder-muted-body focus:outline-none focus:border-[var(--color-primary)]"

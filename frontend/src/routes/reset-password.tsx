@@ -1,4 +1,5 @@
-import { createSignal, onMount, Show } from "solid-js";
+import { clientMount } from "~/lib/editorEffects";
+import { createSignal, Show } from "solid-js";
 import { useNavigate, useSearchParams } from "@solidjs/router";
 import { api } from "~/lib/api";
 import Logo from "~/components/Logo";
@@ -17,7 +18,7 @@ export default function ResetPassword() {
   const [loading, setLoading] = createSignal(false);
   const [tokenMissing, setTokenMissing] = createSignal(false);
 
-  onMount(() => {
+  clientMount(() => {
     if (!searchParams.token) {
       setTokenMissing(true);
     }

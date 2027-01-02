@@ -1,10 +1,9 @@
+import { clientMount, editorEffect } from "~/lib/editorEffects";
 import {
   createSignal,
   For,
   Show,
-  onMount,
   onCleanup,
-  createEffect,
 } from "solid-js";
 import { useNavigate, useSearchParams } from "@solidjs/router";
 import { api } from "~/lib/api";
@@ -43,7 +42,7 @@ export default function SearchPage() {
   let inputRef: HTMLInputElement | undefined;
   let debounceTimer: ReturnType<typeof setTimeout>;
 
-  onMount(async () => {
+  clientMount(async () => {
     const session = await api.validateSession();
     if (!session.valid) {
       navigate(routes.login);
@@ -95,8 +94,7 @@ export default function SearchPage() {
     }
   };
 
-  createEffect(() => {
-    const q = query();
+  editorEffect(query, (q) => {
     // Invalidate in-flight results immediately, including during the debounce.
     requestVersion++;
     clearTimeout(debounceTimer);
@@ -127,7 +125,7 @@ export default function SearchPage() {
           type="text"
           aria-label={t("search.title")}
           aria-describedby={validation() ? "search-tag-help search-tag-error" : "search-tag-help"}
-          aria-invalid={!!validation()}
+          aria-invalid={validation() ? "true" : "false"}
           placeholder={t("search.placeholder")}
           value={query()}
           onInput={(e) => setQuery(e.currentTarget.value)}

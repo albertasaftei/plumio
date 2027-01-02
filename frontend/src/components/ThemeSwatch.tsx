@@ -15,7 +15,7 @@ export default function ThemeSwatch(props: ThemeSwatchProps) {
     <button
       onClick={() => props.onSelect(props.id)}
       aria-label={`Select ${meta.label} theme`}
-      aria-pressed={props.isActive}
+      aria-pressed={props.isActive ? "true" : "false"}
       class="flex flex-col items-center gap-2 rounded-xl p-2 border-2 transition-all duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
       style={{
         "border-color": props.isActive

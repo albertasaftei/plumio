@@ -4,6 +4,14 @@ env:
   VERCEL_PROJECT_ID: ${{ secrets.VERCEL_DEMO_PROJECT_ID }}
 on:
   workflow_dispatch:
+    inputs:
+      frontend:
+        description: Frontend to deploy
+        type: choice
+        options:
+          - solidstart
+          - solid2
+        default: solidstart
 
 jobs:
   deploy:
@@ -13,13 +21,18 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v6
         with:
-          node-version: 20
+          node-version: 22
       - name: Install pnpm
         run: npm install -g pnpm
       - name: Install Vercel CLI
         run: npm install -g vercel
       - name: Install demo dependencies
+        if: inputs.frontend == 'solidstart'
         working-directory: frontend
         run: pnpm install
-      - name: Deploy to Vercel
+      - name: Deploy SolidStart demo
+        if: inputs.frontend == 'solidstart'
         run: vercel deploy --prod --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Deploy Solid 2 demo
+        if: inputs.frontend == 'solid2'
+        run: vercel deploy --prod --local-config vercel.solid2.json --token=${{ secrets.VERCEL_TOKEN }}

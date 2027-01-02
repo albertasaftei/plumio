@@ -1,4 +1,5 @@
-import { createSignal, onMount, For, Show } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
+import { clientMount } from "~/lib/editorEffects";
 import { api } from "~/lib/api";
 import Button from "~/components/Button";
 import AlertDialog from "~/components/AlertDialog";
@@ -46,7 +47,7 @@ export default function ApiKeysPanel() {
   const { revokeDialog, setRevokeDialog, revoking, setRevoking } =
     createApiKeyRevokeState();
 
-  onMount(async () => {
+  clientMount(async () => {
     await loadKeys();
   });
 

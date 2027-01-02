@@ -1,4 +1,5 @@
-import { createSignal, createEffect, ParentComponent, JSX } from "solid-js";
+import { createSignal, type ParentComponent } from "solid-js";
+import { editorEffect, type JSX } from "~/lib/editorEffects";
 
 interface ResizableContainerProps {
   initialSize?: number;
@@ -59,18 +60,19 @@ export const ResizableContainer: ParentComponent<ResizableContainerProps> = (
     setIsResizing(false);
   };
 
-  createEffect(() => {
-    if (isResizing()) {
-      document.addEventListener("mousemove", handleMouseMove);
-      document.addEventListener("mouseup", handleMouseUp);
-      document.body.style.cursor = isHorizontal() ? "col-resize" : "row-resize";
-      document.body.style.userSelect = "none";
-    } else {
+  editorEffect(isResizing, (resizing) => {
+    if (!resizing) return;
+    document.addEventListener("mousemove", handleMouseMove);
+    document.addEventListener("mouseup", handleMouseUp);
+    const { cursor, userSelect } = document.body.style;
+    document.body.style.cursor = isHorizontal() ? "col-resize" : "row-resize";
+    document.body.style.userSelect = "none";
+    return () => {
       document.removeEventListener("mousemove", handleMouseMove);
       document.removeEventListener("mouseup", handleMouseUp);
-      document.body.style.cursor = "";
-      document.body.style.userSelect = "";
-    }
+      document.body.style.cursor = cursor;
+      document.body.style.userSelect = userSelect;
+    };
   });
 
   const getHandleClasses = () => {
@@ -120,8 +122,7 @@ export const ResizableContainer: ParentComponent<ResizableContainerProps> = (
   return (
     <div
       ref={containerRef}
-      class={`relative ${props.class || ""}`}
-      classList={props.classList}
+      class={`relative ${props.class || ""} ${Object.keys(props.classList ?? {}).filter((key) => props.classList?.[key]).join(" ")}`}
       style={getContainerStyle()}
     >
       {props.children}

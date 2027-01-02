@@ -1,4 +1,5 @@
-import { createSignal, Show, onMount } from "solid-js";
+import { clientMount } from "~/lib/editorEffects";
+import { createSignal, Show } from "solid-js";
 import "~/styles/animations.css";
 
 interface ToastProps {
@@ -13,7 +14,7 @@ export default function Toast(props: ToastProps) {
   const type = () => props.type || "info";
   const duration = () => props.duration || 4000;
 
-  onMount(() => {
+  clientMount(() => {
     const timer = setTimeout(() => {
       setVisible(false);
       setTimeout(() => props.onClose(), 300); // Wait for animation

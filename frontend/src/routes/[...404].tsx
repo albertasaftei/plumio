@@ -1,5 +1,3 @@
-import { A } from "@solidjs/router";
-import Logo from "~/components/Logo";
 
 export default function NotFound() {
   return (
@@ -20,13 +18,13 @@ export default function NotFound() {
         <div class="w-full h-px bg-[var(--color-border-subtle)]" />
 
         <div class="flex items-center gap-3 w-full">
-          <A
+          <a
             href="/"
             class="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-sm font-medium transition-colors duration-150"
           >
             <span class="i-carbon-home w-4 h-4" />
             Go home
-          </A>
+          </a>
           <button
             onClick={() => history.back()}
             class="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-surface hover:bg-elevated text-secondary-body hover:text-body border border-base text-sm font-medium transition-colors duration-150"

@@ -1,0 +1,3 @@
+overrides:
+  # Match the serializer types used by the shared Markdown formatting plugins.
+  mdast-util-to-markdown: 2.2.3
