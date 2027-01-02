@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "target": "ES2022",
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web",
+    "paths": {
+      "solid-js": ["./node_modules/solid-js/types/index.d.ts"],
+      "@solidjs/web/jsx-runtime": ["./node_modules/@solidjs/web/types/jsx.d.ts"],
+      "@solidjs/router": ["./node_modules/@solidjs/router/dist/index.d.ts"],
+      "@kobalte/core/*": ["./node_modules/@kobalte/core/dist/*/index.d.ts"],
+      "prismjs": ["./node_modules/@types/prismjs/index.d.ts"],
+      "~/lib/editorEffects": ["./src/editorEffects.ts"],
+      "~/i18n": ["./src/i18n.tsx"],
+      "~/*": ["../frontend/src/*"]
+    },
+    "resolveJsonModule": true,
+    "strict": true
+  }
+}

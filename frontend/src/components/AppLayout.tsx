@@ -1,6 +1,6 @@
+import { clientMount } from "~/lib/editorEffects";
 import {
   createSignal,
-  onMount,
   Show,
   ParentComponent,
   createMemo,
@@ -15,13 +15,14 @@ import { isMobileOrTablet } from "~/utils/device.utils";
 import { routes } from "~/routes";
 import { createDocumentStore } from "~/lib/documentStore";
 import { prefetchDocuments } from "~/lib/prefetchDocuments";
-import { AppLayoutContext } from "~/lib/appLayoutContext";
+import { AppLayoutProvider, type AppLayoutContext } from "~/lib/appLayoutContext";
 export { useAppLayout } from "~/lib/appLayoutContext";
 
 const isDemoMode = import.meta.env.VITE_DEMO_MODE === "true";
 
 interface AppLayoutProps {
   showSidebar?: boolean;
+  sessionValidated?: boolean;
 }
 
 export const AppLayout: ParentComponent<AppLayoutProps> = (props) => {
@@ -40,13 +41,30 @@ export const AppLayout: ParentComponent<AppLayoutProps> = (props) => {
     message: string;
     type: "success" | "error";
   } | null>(null);
+  let protectedDocument: { path: string; isDirty: () => boolean } | undefined;
+
+  function protectDocument(path: string, isDirty: () => boolean) {
+    const document = { path, isDirty };
+    protectedDocument = document;
+    return () => {
+      if (protectedDocument === document) protectedDocument = undefined;
+    };
+  }
+
+  function canChangePaths(paths: string[]) {
+    const document = protectedDocument;
+    if (!document?.isDirty()) return true;
+    if (!paths.some((path) => path === document.path || document.path.startsWith(path + "/"))) return true;
+    setToast({ message: "Save your changes before changing this document.", type: "error" });
+    return false;
+  }
 
   // Validate session and load documents on mount
-  onMount(async () => {
+  clientMount(async () => {
     setSidebarOpen(!isMobileOrTablet());
 
     // In demo mode, skip session validation
-    if (!isDemoMode) {
+    if (!isDemoMode && !props.sessionValidated) {
       try {
         const session = await api.validateSession();
         if (!session.valid) {
@@ -100,10 +118,11 @@ export const AppLayout: ParentComponent<AppLayoutProps> = (props) => {
     path.split("/").map(encodeURIComponent).join("/");
 
   // #6: Navigate to a new path only when that path is currently being viewed
-  const navigateIfViewing = (oldPath: string, newPath: string) => {
-    if (window.location.pathname === `/file${encodePath(oldPath)}`) {
-      navigate(`/file${encodePath(newPath)}`);
-    }
+  const navigateIfViewing = (oldPath: string, newPath?: string) => {
+    if (!location.pathname.startsWith("/file/")) return;
+    const active = currentPath();
+    if (active !== oldPath && !active.startsWith(oldPath + "/")) return;
+    navigate(newPath ? `/file${encodePath(newPath + active.slice(oldPath.length))}` : routes.homepage, { replace: true });
   };
 
   // #7: Navigate and auto-close sidebar on mobile
@@ -144,10 +163,14 @@ export const AppLayout: ParentComponent<AppLayoutProps> = (props) => {
   const confirmDelete = async () => {
     const path = deleteDialog().path;
     if (!path) return;
+    if (!canChangePaths([path])) {
+      setDeleteDialog({ isOpen: false, path: null });
+      return;
+    }
 
     try {
       await store.deleteItem(path);
-      navigateIfViewing(path, routes.homepage);
+      navigateIfViewing(path);
     } catch (error) {
       console.error("Failed to delete item:", error);
     } finally {
@@ -156,6 +179,7 @@ export const AppLayout: ParentComponent<AppLayoutProps> = (props) => {
   };
 
   const renameItem = async (oldPath: string, newName: string) => {
+    if (!canChangePaths([oldPath])) return;
     try {
       const result = await store.renameItem(oldPath, newName);
       navigateIfViewing(oldPath, result.newPath);
@@ -168,9 +192,10 @@ export const AppLayout: ParentComponent<AppLayoutProps> = (props) => {
   };
 
   const archiveItem = async (path: string) => {
+    if (!canChangePaths([path])) return;
     try {
       await store.archiveItem(path);
-      navigateIfViewing(path, routes.homepage);
+      navigateIfViewing(path);
     } catch (error) {
       console.error("Failed to archive item:", error);
     }
@@ -182,6 +207,7 @@ export const AppLayout: ParentComponent<AppLayoutProps> = (props) => {
     targetOrgId?: number,
     keepSource?: boolean,
   ) => {
+    if (!keepSource && !canChangePaths([sourcePath])) return;
     try {
       const result = await store.moveItem(
         sourcePath,
@@ -197,7 +223,7 @@ export const AppLayout: ParentComponent<AppLayoutProps> = (props) => {
             type: "success",
           });
         } else {
-          navigateIfViewing(sourcePath, routes.homepage);
+          navigateIfViewing(sourcePath);
           setToast({
             message: `"${itemName}" moved successfully`,
             type: "success",
@@ -227,6 +253,7 @@ export const AppLayout: ParentComponent<AppLayoutProps> = (props) => {
     targetPath: string,
     operation: "reorder-before" | "reorder-after" | "make-child",
   ) => {
+    if (!canChangePaths([sourcePath])) return;
     try {
       const result = await store.reorderItem(sourcePath, targetPath, operation);
       if (result.newPath) {
@@ -259,13 +286,12 @@ export const AppLayout: ParentComponent<AppLayoutProps> = (props) => {
   };
 
   const bulkDeleteItems = async (paths: string[]) => {
+    if (!canChangePaths(paths)) return;
     try {
       await store.bulkDelete(paths);
-      const location_ = location.pathname;
-      const deletedCurrentFile = paths.some(
-        (p) => location_.startsWith(`/file`) && location_.includes(p),
-      );
-      if (deletedCurrentFile) navigate(routes.homepage);
+      const active = currentPath();
+      const removed = paths.find((path) => active === path || active.startsWith(path + "/"));
+      if (removed) navigateIfViewing(removed);
       setToast({
         message: `${paths.length} item${paths.length === 1 ? "" : "s"} deleted`,
         type: "success",
@@ -283,6 +309,8 @@ export const AppLayout: ParentComponent<AppLayoutProps> = (props) => {
     toggleExpandFolder,
     sidebarOpen,
     setSidebarOpen,
+    protectDocument,
+    canSwitchOrganization: () => !protectedDocument || canChangePaths([protectedDocument.path]),
     createDocument: createNewDocument,
     createFolder: createNewFolder,
     deleteItem,
@@ -297,7 +325,7 @@ export const AppLayout: ParentComponent<AppLayoutProps> = (props) => {
   };
 
   return (
-    <AppLayoutContext.Provider value={contextValue}>
+    <AppLayoutProvider value={contextValue}>
       <div class="h-dvh flex flex-col overflow-hidden bg-surface">
         {/* Delete Confirmation Dialog */}
         <AlertDialog
@@ -329,6 +357,6 @@ export const AppLayout: ParentComponent<AppLayoutProps> = (props) => {
           onClose={() => setToast(null)}
         />
       </Show>
-    </AppLayoutContext.Provider>
+    </AppLayoutProvider>
   );
 };

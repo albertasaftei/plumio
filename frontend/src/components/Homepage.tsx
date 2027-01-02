@@ -1,4 +1,5 @@
-import { For, Show, createSignal, onMount } from "solid-js";
+import { clientMount } from "~/lib/editorEffects";
+import { For, Show, createSignal } from "solid-js";
 import { api, type Document } from "~/lib/api";
 import type { Tag } from "~/types/Tag.types";
 import { getDisplayName } from "~/utils/document.utils";
@@ -21,7 +22,7 @@ export default function Homepage(props: HomepageProps) {
     role: string;
   } | null>(null);
 
-  onMount(async () => {
+  clientMount(async () => {
     const currentOrg = await api.getCurrentOrganization();
     setCurrentOrg(currentOrg);
   });

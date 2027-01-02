@@ -1,4 +1,5 @@
-import { Show, createEffect, createSignal, onCleanup } from "solid-js";
+import { Show, createSignal, onCleanup } from "solid-js";
+import { editorEffect } from "~/lib/editorEffects";
 import {
   getPanzoomFactory,
   type PanzoomInstance,
@@ -120,19 +121,19 @@ export default function MermaidViewer(props: MermaidViewerProps) {
     props.onClose();
   };
 
-  createEffect(() => {
-    if (!props.isOpen || typeof document === "undefined") return;
+  editorEffect(() => props.isOpen, (isOpen) => {
+    if (!isOpen || typeof document === "undefined") return;
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    onCleanup(() => {
+    return () => {
       document.body.style.overflow = previousOverflow;
-    });
+    };
   });
 
-  createEffect(() => {
-    if (!props.isOpen || typeof window === "undefined") return;
+  editorEffect(() => props.isOpen, (isOpen) => {
+    if (!isOpen || typeof window === "undefined") return;
 
     const handleKeydown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -153,14 +154,14 @@ export default function MermaidViewer(props: MermaidViewerProps) {
       attributeFilter: ["class"],
     });
 
-    onCleanup(() => {
+    return () => {
       window.removeEventListener("keydown", handleKeydown);
       observer.disconnect();
-    });
+    };
   });
 
-  createEffect(() => {
-    if (props.isOpen) {
+  editorEffect(() => props.isOpen ? props.source : null, (source) => {
+    if (source !== null) {
       renderDiagram();
     } else {
       latestRender++;
@@ -252,11 +253,7 @@ export default function MermaidViewer(props: MermaidViewerProps) {
             </Show>
             <div
               ref={canvasRef}
-              class="mermaid-viewer-canvas"
-              classList={{
-                "is-loading": loading(),
-                "has-error": !!error(),
-              }}
+              class={`mermaid-viewer-canvas ${loading() ? "is-loading" : ""} ${error() ? "has-error" : ""}`}
             />
           </div>
         </div>

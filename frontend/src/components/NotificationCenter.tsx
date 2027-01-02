@@ -1,11 +1,9 @@
+import { clientMount, editorEffect } from "~/lib/editorEffects";
 import {
   createSignal,
-  createEffect,
-  onCleanup,
   Show,
   For,
-  onMount,
-} from "solid-js";
+  } from "solid-js";
 import { Popover } from "@kobalte/core/popover";
 import { api } from "~/lib/api";
 import Button from "./Button";
@@ -184,18 +182,15 @@ export default function NotificationCenter() {
   };
 
   // Poll for unread count
-  onMount(() => {
+  clientMount(() => {
     fetchUnreadCount();
-  });
-
-  createEffect(() => {
     const interval = setInterval(fetchUnreadCount, 5 * 60000);
-    onCleanup(() => clearInterval(interval));
+    return () => clearInterval(interval);
   });
 
   // Fetch notifications when popover opens
-  createEffect(() => {
-    if (isOpen()) {
+  editorEffect(isOpen, (open) => {
+    if (open) {
       fetchNotifications();
     }
   });

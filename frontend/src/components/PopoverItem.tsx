@@ -1,4 +1,4 @@
-import { JSX } from "solid-js";
+import type { JSX } from "~/lib/editorEffects";
 
 interface PopoverItemProps {
   onClick: (e: MouseEvent) => void;

@@ -1,4 +1,5 @@
-import { createSignal, Show, For, Switch, Match, onMount } from "solid-js";
+import { createSignal, Show, For, Switch, Match } from "solid-js";
+import { clientMount } from "~/lib/editorEffects";
 import Button from "~/components/Button";
 import Toast from "~/components/Toast";
 import Toggle from "~/components/Toggle";
@@ -139,7 +140,7 @@ export default function SyncPanel() {
     }
   };
 
-  onMount(() => {
+  clientMount(() => {
     loadData();
     // Check if we're returning from an OAuth flow
     if (typeof window !== "undefined") {

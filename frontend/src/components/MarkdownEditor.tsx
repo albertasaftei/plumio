@@ -1,19 +1,17 @@
-import { $remark } from "@milkdown/utils";
-import { onMount, onCleanup, createEffect, createSignal } from "solid-js";
+import { createSignal, Show } from "solid-js";
+import type { ResolvedPos } from "@milkdown/prose/model";
+import { editorEffect } from "~/lib/editorEffects";
 import type { EditorProps } from "~/types/Editor.types";
 import EditorToolbar from "~/components/EditorToolbar";
 import { vimPlugin } from "~/utils/milkdown/vimPlugin";
 import { getVimMode } from "~/lib/editorPreferences";
 import { exitMarkKeymap } from "~/utils/milkdown/highlight/exitMarkKeymap";
 import { markInputRule } from "~/utils/milkdown/highlight/inputRule";
+import { formatting } from "~/utils/milkdown/formatting";
 import { markSchema } from "~/utils/milkdown/highlight/markSchema";
-import { remarkMarkColor } from "~/utils/milkdown/highlight/remarkMarkColor";
 import { textColorSchema } from "~/utils/milkdown/textColor/textColorSchema";
-import { remarkTextColor } from "~/utils/milkdown/textColor/remarkTextColor";
 import { fontFamilySchema } from "~/utils/milkdown/fontFamily/fontFamilySchema";
-import { remarkFontFamily } from "~/utils/milkdown/fontFamily/remarkFontFamily";
 import { fontSizeSchema } from "~/utils/milkdown/fontSize/fontSizeSchema";
-import { remarkFontSize } from "~/utils/milkdown/fontSize/remarkFontSize";
 import { taskListInputPlugin } from "~/utils/milkdown/taskListInputPlugin";
 import { codeBlockViewPlugin } from "~/utils/milkdown/codeBlockView";
 import {
@@ -23,14 +21,9 @@ import {
 import { pdfImagePlugin } from "~/utils/milkdown/pdfImagePlugin";
 import { sortTable } from "~/utils/milkdown/sortTable";
 import LinkPopup from "./LinkPopup";
-import { api } from "~/lib/api";
+import { api, attachmentLinkForAccess, attachmentLinkForStorage } from "~/lib/api";
 import AttachmentPanel from "./AttachmentPanel";
 import MermaidViewer from "./MermaidViewer";
-
-const milkdownMarkColorPlugin = $remark("markColor", () => remarkMarkColor);
-const milkdownTextColorPlugin = $remark("textColor", () => remarkTextColor);
-const milkdownFontFamilyPlugin = $remark("fontFamily", () => remarkFontFamily);
-const milkdownFontSizePlugin = $remark("fontSize", () => remarkFontSize);
 
 // Normalize href: add https:// if no protocol is provided
 const normalizeUrl = (url: string): string => {
@@ -41,10 +34,38 @@ const normalizeUrl = (url: string): string => {
   return trimmed;
 };
 
+function linkAtCursor(position: ResolvedPos) {
+  const mark = position.marks().find((item) => item.type.name === "link");
+  if (!mark) return;
+
+  const { parent } = position;
+  let index = position.index();
+  let from = position.pos - position.textOffset;
+  let node = parent.maybeChild(index);
+  if (!node || !mark.isInSet(node.marks)) {
+    node = parent.maybeChild(--index);
+    if (!node || !mark.isInSet(node.marks)) return;
+    from -= node.nodeSize;
+  }
+
+  let to = from + node.nodeSize;
+  for (let left = index - 1; left >= 0; left--) {
+    const sibling = parent.child(left);
+    if (!mark.isInSet(sibling.marks)) break;
+    from -= sibling.nodeSize;
+  }
+  for (let right = index + 1; right < parent.childCount; right++) {
+    const sibling = parent.child(right);
+    if (!mark.isInSet(sibling.marks)) break;
+    to += sibling.nodeSize;
+  }
+  return { from, to, mark };
+}
+
 export default function MarkdownEditor(props: EditorProps) {
   let editorRef: HTMLDivElement | undefined;
   let editorInstance: any = null;
-  let isUpdatingFromProps = false;
+  const [loadError, setLoadError] = createSignal(false);
   const [hasSelection, setHasSelection] = createSignal(false);
   const [showLinkPopup, setShowLinkPopup] = createSignal(false);
   const [showAttachments, setShowAttachments] = createSignal(false);
@@ -192,7 +213,13 @@ export default function MarkdownEditor(props: EditorProps) {
       });
 
       // Update link data
-      if (linkActive && !empty) {
+      if (linkActive && empty) {
+        const link = linkAtCursor($from);
+        setCurrentLinkData({
+          href: link?.mark.attrs.href || "",
+          title: link?.mark.attrs.title,
+        });
+      } else if (linkActive) {
         state.doc.nodesBetween(from, to, (node: any) => {
           if (node.marks) {
             node.marks.forEach((mark: any) => {
@@ -220,9 +247,11 @@ export default function MarkdownEditor(props: EditorProps) {
         const view = ctx.get(editorViewCtx);
         view.focus();
         const { state, dispatch } = view;
-        const { from, to } = state.selection;
+        const selection = state.selection;
+        const range = selection.empty ? linkAtCursor(selection.$from) : selection;
         const linkMarkType = state.schema.marks.link;
-        if (!linkMarkType || from === to) return;
+        if (!linkMarkType || !range) return;
+        const { from, to } = range;
 
         const tr = state.tr
           .removeMark(from, to, linkMarkType)
@@ -249,10 +278,11 @@ export default function MarkdownEditor(props: EditorProps) {
         const view = ctx.get(editorViewCtx);
         view.focus();
         const { state, dispatch } = view;
-        const { from, to } = state.selection;
+        const selection = state.selection;
+        const range = selection.empty ? linkAtCursor(selection.$from) : selection;
         const linkMarkType = state.schema.marks.link;
-        if (linkMarkType) {
-          dispatch(state.tr.removeMark(from, to, linkMarkType));
+        if (linkMarkType && range) {
+          dispatch(state.tr.removeMark(range.from, range.to, linkMarkType));
         }
       });
 
@@ -351,18 +381,18 @@ export default function MarkdownEditor(props: EditorProps) {
             // Insert as a proper image node — the pdfImagePlugin NodeView
             // will render PDFs as <embed> and regular images as <img>.
             const imageNode = state.schema.nodes.image?.create({
-              src: url,
+              src: attachmentLinkForStorage(url),
               alt: filename,
-              title: null,
+              title: "",
             });
             if (imageNode) {
-              dispatch(state.tr.replaceSelectionWith(imageNode));
+              dispatch(state.tr.replaceSelectionWith(imageNode, false));
             }
           } else {
             // Insert as linked text — use replaceWith(from, to) so the
             // link mark is preserved on the inline text node.
             const linkMark = state.schema.marks.link?.create({
-              href: url,
+              href: attachmentLinkForStorage(url),
               title: null,
             });
             if (linkMark) {
@@ -882,7 +912,10 @@ export default function MarkdownEditor(props: EditorProps) {
     }
   };
 
-  onMount(async () => {
+  const initializeEditor = async (
+    signal: AbortSignal,
+    addCleanup: (cleanup: () => void) => void,
+  ) => {
     if (!editorRef || typeof window === "undefined") return;
 
     const handleMermaidPreviewOpen = (event: Event) => {
@@ -896,7 +929,7 @@ export default function MarkdownEditor(props: EditorProps) {
       handleMermaidPreviewOpen as EventListener,
     );
 
-    onCleanup(() => {
+    addCleanup(() => {
       window.removeEventListener(
         MERMAID_PREVIEW_OPEN_EVENT,
         handleMermaidPreviewOpen as EventListener,
@@ -905,12 +938,12 @@ export default function MarkdownEditor(props: EditorProps) {
 
     try {
       // Dynamic import to avoid SSR issues
-      const { Editor, rootCtx, defaultValueCtx } =
+      const { Editor, rootCtx, defaultValueCtx, serializerCtx, editorViewOptionsCtx } =
         await import("@milkdown/core");
+      const { Plugin, Selection, TextSelection } = await import("@milkdown/prose/state");
+      const { $prose } = await import("@milkdown/utils");
       const { commonmark } = await import("@milkdown/preset-commonmark");
       const { gfm } = await import("@milkdown/preset-gfm");
-      const { listener, listenerCtx } =
-        await import("@milkdown/plugin-listener");
       const { history } = await import("@milkdown/plugin-history");
       const { prism } = await import("@milkdown/plugin-prism");
       const { indent } = await import("@milkdown/plugin-indent");
@@ -920,34 +953,60 @@ export default function MarkdownEditor(props: EditorProps) {
       await import("katex/dist/katex.min.css");
       await import("../styles/milkdown-theme.css");
 
-      editorInstance = await Editor.make()
+      if (signal.aborted) return;
+      const changes = $prose((ctx) => new Plugin({
+        props: {
+          handleDOMEvents: {
+            keyup(view, event) {
+              if (event.key !== "Home" || event.shiftKey || !view.hasFocus()) return false;
+
+              // Keep a deliberate jump to the beginning from being mistaken for
+              // the browser resetting the caret immediately after focus.
+              const start = Selection.atStart(view.state.doc);
+              const selection = view.dom.ownerDocument.getSelection();
+              if (
+                start instanceof TextSelection &&
+                !start.eq(view.state.selection) &&
+                selection?.isCollapsed &&
+                selection.focusNode &&
+                view.dom.contains(selection.focusNode) &&
+                view.posAtDOM(selection.focusNode, selection.focusOffset) === start.from
+              ) {
+                view.dispatch(view.state.tr.setSelection(start));
+              }
+              return false;
+            },
+          },
+        },
+        view: () => ({
+          update(view, previous) {
+            if (signal.aborted) return;
+            if (!view.state.doc.eq(previous.doc)) {
+              props.onChange(ctx.get(serializerCtx)(view.state.doc));
+            }
+            void updateSelectionState();
+          },
+        }),
+      }));
+
+      let editor = Editor.make()
         .config((ctx) => {
           ctx.set(rootCtx, editorRef);
           ctx.set(defaultValueCtx, props.content || "");
-
-          ctx.get(listenerCtx).markdownUpdated((ctx, markdown) => {
-            if (!isUpdatingFromProps) {
-              props.onChange(markdown);
-            }
-            updateSelectionState();
-          });
+          ctx.update(editorViewOptionsCtx, (options) => ({
+            ...options,
+            attributes: { role: "textbox", "aria-label": "Live Markdown editor", "aria-multiline": "true" },
+          }));
         })
         .use(commonmark)
         .use(gfm)
-        .use(listener)
+        .use(changes)
         .use(history)
         .use(prism)
         .use(indent)
         .use(upload)
         .use(math)
-        .use(milkdownMarkColorPlugin)
-        .use(milkdownTextColorPlugin)
-        .use(milkdownFontFamilyPlugin)
-        .use(milkdownFontSizePlugin)
-        .use(markSchema)
-        .use(textColorSchema)
-        .use(fontFamilySchema)
-        .use(fontSizeSchema)
+        .use(formatting)
         .use(markInputRule)
         .use(exitMarkKeymap)
         .use(taskListInputPlugin)
@@ -955,10 +1014,16 @@ export default function MarkdownEditor(props: EditorProps) {
         .use(pdfImagePlugin);
 
       if (getVimMode()) {
-        editorInstance = editorInstance.use(vimPlugin);
+        editor = editor.use(vimPlugin);
       }
 
-      editorInstance = await editorInstance.create();
+      await editor.create();
+      if (signal.aborted) {
+        await editor.destroy();
+        return;
+      }
+      editorInstance = editor;
+      void updateSelectionState();
 
       if (editorRef) {
         editorRef.classList.add("milkdown-theme-dark");
@@ -1012,8 +1077,9 @@ export default function MarkdownEditor(props: EditorProps) {
             url.startsWith("/") && !url.match(/^[a-z][a-z0-9+.-]*:\/\//i);
 
           link.addEventListener("mouseenter", () => {
-            const isInternal = isInternalLink(href);
-            const normalizedHref = isInternal ? href : normalizeUrl(href);
+            const attachmentHref = attachmentLinkForAccess(href);
+            const isInternal = !attachmentHref && isInternalLink(href);
+            const normalizedHref = attachmentHref ?? (isInternal ? href : normalizeUrl(href));
 
             if (tooltipTimeout) {
               clearTimeout(tooltipTimeout);
@@ -1039,7 +1105,25 @@ export default function MarkdownEditor(props: EditorProps) {
             linkText.className =
               "truncate max-w-xs mb-2 text-secondary-body flex items-center gap-1.5";
             if (isInternal) {
-              linkText.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 32 32" style="flex-shrink:0"><path fill="currentColor" d="M25.7 9.3l-7-7A.908.908 0 0 0 18 2H8a2.006 2.006 0 0 0-2 2v24a2.006 2.006 0 0 0 2 2h16a2.006 2.006 0 0 0 2-2V10a.908.908 0 0 0-.3-.7M18 4.4l5.6 5.6H18ZM24 28H8V4h8v6a2.006 2.006 0 0 0 2 2h6Z"/></svg><span class="truncate">${href}</span>`;
+              const svgNamespace = "http://www.w3.org/2000/svg";
+              const icon = document.createElementNS(svgNamespace, "svg");
+              icon.setAttribute("width", "14");
+              icon.setAttribute("height", "14");
+              icon.setAttribute("viewBox", "0 0 32 32");
+              icon.style.flexShrink = "0";
+
+              const iconPath = document.createElementNS(svgNamespace, "path");
+              iconPath.setAttribute("fill", "currentColor");
+              iconPath.setAttribute(
+                "d",
+                "M25.7 9.3l-7-7A.908.908 0 0 0 18 2H8a2.006 2.006 0 0 0-2 2v24a2.006 2.006 0 0 0 2 2h16a2.006 2.006 0 0 0 2-2V10a.908.908 0 0 0-.3-.7M18 4.4l5.6 5.6H18ZM24 28H8V4h8v6a2.006 2.006 0 0 0 2 2h6Z",
+              );
+              icon.appendChild(iconPath);
+
+              const destination = document.createElement("span");
+              destination.className = "truncate";
+              destination.textContent = href;
+              linkText.append(icon, destination);
             } else {
               linkText.textContent = normalizedHref;
             }
@@ -1606,51 +1690,44 @@ export default function MarkdownEditor(props: EditorProps) {
         });
 
         // Cleanup observer on unmount
-        onCleanup(() => {
+        addCleanup(() => {
           observer.disconnect();
+          activeTooltips.forEach((element) => element.remove());
+          if (tooltipTimeout) clearTimeout(tooltipTimeout);
           activeTableButtons.forEach((b) => b.remove());
           activeTableButtons.length = 0;
         });
       }
     } catch (error) {
       console.error("Failed to initialize Milkdown editor:", error);
+      if (!signal.aborted) setLoadError(true);
     }
-  });
+  };
 
-  // Update editor content when props change
-  createEffect(() => {
-    if (!editorInstance || !props.content) return;
-
-    const updateContent = async () => {
-      try {
-        const { defaultValueCtx } = await import("@milkdown/core");
-        isUpdatingFromProps = true;
-        await editorInstance.action((ctx: any) => {
-          const view = ctx.get(defaultValueCtx);
-          if (view !== props.content) {
-            ctx.set(defaultValueCtx, props.content);
-          }
-        });
-        isUpdatingFromProps = false;
-      } catch (error) {
-        console.error("Error updating content:", error);
-        isUpdatingFromProps = false;
-      }
+  editorEffect(() => true, () => {
+    const controller = new AbortController();
+    const cleanups: (() => void)[] = [];
+    void initializeEditor(controller.signal, (cleanup) => cleanups.push(cleanup));
+    return () => {
+      controller.abort();
+      cleanups.forEach((cleanup) => cleanup());
+      const editor = editorInstance;
+      editorInstance = null;
+      if (editor) void editor.destroy().catch(console.error);
     };
-
-    updateContent();
   });
 
   // Auto-open the attachment panel when the document has attachments,
   // and close it when navigating to a document that has none.
-  createEffect(() => {
-    const docPath = props.documentPath;
+  editorEffect(() => props.documentPath, (docPath) => {
     if (!docPath) return;
+    let active = true;
     setShowAttachments(false);
     setAttachmentCount(0);
     api
       .listAttachments(docPath)
       .then((result: any) => {
+        if (!active) return;
         const count = (result.attachments || []).length;
         setAttachmentCount(count);
         if (count > 0) {
@@ -1660,13 +1737,7 @@ export default function MarkdownEditor(props: EditorProps) {
       .catch(() => {
         /* ignore */
       });
-  });
-
-  onCleanup(() => {
-    if (editorInstance) {
-      editorInstance.destroy();
-      editorInstance = null;
-    }
+    return () => { active = false; };
   });
 
   return (
@@ -1694,6 +1765,7 @@ export default function MarkdownEditor(props: EditorProps) {
           handleCommand("insertAttachment", { url, filename, isImage })
         }
         onClose={() => setShowAttachments(false)}
+        onCountChange={setAttachmentCount}
       />
       <MermaidViewer
         isOpen={mermaidViewer().isOpen}
@@ -1701,6 +1773,7 @@ export default function MarkdownEditor(props: EditorProps) {
         onClose={() => setMermaidViewer({ isOpen: false, source: "" })}
       />
       <div class="flex-1 min-h-0 overflow-auto">
+        <Show when={loadError()}><p role="alert">Could not open the live editor. Switch to Plain to edit.</p></Show>
         <div
           ref={editorRef}
           class="milkdown-editor-wrapper max-w-5xl mx-auto p-4 sm:pt-8 sm:pb-32 scrollbar-hidden"

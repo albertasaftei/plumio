@@ -1,6 +1,6 @@
 {
   "name": "plumio-frontend",
-  "version": "2.13.1",
+  "version": "3.0.0",
   "type": "module",
   "scripts": {
     "dev": "vinxi dev",
@@ -38,7 +38,7 @@
     "@unocss/preset-wind4": "^66.12.0",
     "@unocss/reset": "^66.12.0",
     "dompurify": "^3.5.1",
-    "katex": "^0.16.47",
+    "katex": "0.18.4",
     "lodash-es": "^4.18.1",
     "marked": "^18.1.3",
     "mdast-util-from-markdown": "^2.1.0",

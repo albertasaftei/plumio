@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'" />
+    <title>Plumio is offline</title>
+    <script type="module" src="/src/offline-reader.ts"></script>
+  </head>
+  <body>
+    <header>
+      <strong>Plumio <span>Offline · Read-only</span></strong>
+      <button id="retry" type="button">Retry connection</button>
+    </header>
+    <main>
+      <div id="unavailable">
+        <h1>Plumio is offline</h1>
+        <p>There’s no saved copy of this page for the current session. Reconnect to open it.</p>
+      </div>
+      <article id="saved-document" aria-label="Saved document" hidden></article>
+    </main>
+  </body>
+</html>

@@ -98,8 +98,7 @@ export default function FilterNotesBody(props: FilterNotesBodyProps) {
                         props.setSelectedFilterTags([...current, tag.id]);
                       }
                     }}
-                    class="w-full px-3 py-2 text-left text-sm rounded-lg hover:bg-elevated transition-colors flex items-center gap-3 cursor-pointer"
-                    classList={{ "bg-elevated": isSelected() }}
+                    class={`w-full px-3 py-2 text-left text-sm rounded-lg hover:bg-elevated transition-colors flex items-center gap-3 cursor-pointer ${isSelected() ? "bg-elevated" : ""}`}
                   >
                     <div
                       class={`w-5 h-5 flex-shrink-0 ${isSelected() ? "i-carbon-checkbox-checked text-[var(--color-primary)]" : "i-carbon-checkbox text-muted-body"}`}

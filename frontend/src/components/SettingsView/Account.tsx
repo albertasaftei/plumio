@@ -1,4 +1,5 @@
-import { createSignal, onMount, For, Show } from "solid-js";
+import { clientMount } from "~/lib/editorEffects";
+import { createSignal, For, Show } from "solid-js";
 import { api } from "~/lib/api";
 import Button from "~/components/Button";
 import Toast from "~/components/Toast";
@@ -93,7 +94,7 @@ export default function Account() {
     }
   };
 
-  onMount(async () => {
+  clientMount(async () => {
     const currentUsername = await api.getUsername();
     setUsername(currentUsername);
     const currentEmail = await api.getEmail();
@@ -294,7 +295,7 @@ export default function Account() {
                       />
                       <button
                         type="button"
-                        tabIndex={-1}
+                        tabindex={-1}
                         onClick={() =>
                           setShowCurrentPassword(!showCurrentPassword())
                         }
@@ -328,7 +329,7 @@ export default function Account() {
                       />
                       <button
                         type="button"
-                        tabIndex={-1}
+                        tabindex={-1}
                         onClick={() => setShowNewPassword(!showNewPassword())}
                         class="absolute right-3 top-1/2 -translate-y-1/2 text-muted-body hover:text-body transition-colors cursor-pointer"
                       >
@@ -362,7 +363,7 @@ export default function Account() {
                       />
                       <button
                         type="button"
-                        tabIndex={-1}
+                        tabindex={-1}
                         onClick={() =>
                           setShowConfirmNewPassword(!showConfirmNewPassword())
                         }

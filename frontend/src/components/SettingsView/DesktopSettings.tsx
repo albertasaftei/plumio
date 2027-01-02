@@ -1,3 +1,4 @@
+import { conditionalClasses } from "~/utils/conditionalClasses";
 import { createSignal, Show } from "solid-js";
 import Button from "../Button";
 
@@ -66,11 +67,10 @@ export default function DesktopSettings() {
 
         <Show when={status()}>
           <p
-            class="text-sm mt-2"
-            classList={{
+            class={conditionalClasses("text-sm mt-2", {
               "text-green-400": status()?.type === "success",
               "text-red-400": status()?.type === "error",
-            }}
+            })}
           >
             {status()?.message}
           </p>

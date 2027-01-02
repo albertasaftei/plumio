@@ -1,4 +1,5 @@
-import { createSignal, onMount, Show } from "solid-js";
+import { createSignal, Show } from "solid-js";
+import { clientMount } from "~/lib/editorEffects";
 import { api } from "~/lib/api";
 import { fetchConfig } from "~/lib/config";
 import { useI18n } from "~/i18n";
@@ -11,7 +12,7 @@ export default function AppConfiguration() {
   const [error, setError] = createSignal("");
   const [successMsg, setSuccessMsg] = createSignal("");
 
-  onMount(async () => {
+  clientMount(async () => {
     try {
       const result = await api.getAdminSettings();
       setRegistrationEnabled(

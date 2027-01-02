@@ -1,4 +1,5 @@
-import { JSX, Show } from "solid-js";
+import { Show } from "solid-js";
+import type { JSX } from "~/lib/editorEffects";
 import Button from "./Button";
 
 interface PageHeaderProps {

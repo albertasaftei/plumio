@@ -1,13 +1,13 @@
 import {
   Component,
   createSignal,
-  createEffect,
   Show,
   createMemo,
   For,
 } from "solid-js";
 import Button from "./Button";
 import { api } from "~/lib/api";
+import { editorEffect } from "~/lib/editorEffects";
 
 interface LinkPopupProps {
   show: boolean;
@@ -41,24 +41,24 @@ const LinkPopup: Component<LinkPopupProps> = (props) => {
   );
 
   // Sync signals when initialData changes (e.g., switching between edit targets)
-  createEffect(() => {
-    setHref(props.initialData.href);
-    setTitle(props.initialData.title || "");
-    const isInternal = isInternalPath(props.initialData.href);
+  editorEffect(() => props.initialData, (data) => {
+    setHref(data.href);
+    setTitle(data.title || "");
+    const isInternal = isInternalPath(data.href);
     setTab(isInternal ? "document" : "url");
-    setSelectedDocPath(isInternal ? props.initialData.href : "");
+    setSelectedDocPath(isInternal ? data.href : "");
     setDocSearch("");
   });
 
   // Load documents when the Document tab is opened
-  createEffect(() => {
-    if (tab() === "document" && allDocs().length === 0) {
+  editorEffect(() => props.show && tab() === "document", (load) => {
+    if (load && allDocs().length === 0) {
       api.listAllDocuments().then((result: any) => {
         const files = (result.items || []).filter(
           (item: any) => item.type === "file",
         );
         setAllDocs(files.map((f: any) => ({ name: f.name, path: f.path })));
-      });
+      }).catch(console.error);
     }
   });
 
@@ -214,6 +214,11 @@ const LinkPopup: Component<LinkPopupProps> = (props) => {
           </div>
 
           <div class="flex gap-3 mt-6">
+            <Show when={props.isEdit && props.initialData.href}>
+              <Button variant="ghost" onClick={props.onRemove} class="text-red-500">
+                Remove link
+              </Button>
+            </Show>
             <div class="flex-1 flex gap-3">
               <Button
                 variant="secondary"

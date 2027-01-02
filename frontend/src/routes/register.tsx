@@ -1,4 +1,5 @@
-import { createEffect, createSignal, For, Show } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
+import { clientMount, editorEffect } from "~/lib/editorEffects";
 import { useNavigate } from "@solidjs/router";
 import { api } from "~/lib/api";
 import { config } from "~/lib/config";
@@ -32,15 +33,15 @@ export default function Register() {
   const [joinMessage, setJoinMessage] = createSignal("");
   const [joinRequestSent, setJoinRequestSent] = createSignal(false);
 
-  createEffect(() => {
+  clientMount(() => {
     api
       .listDiscoverableOrgs()
       .then((r) => setDiscoverableOrgs(r.organizations))
       .catch(() => {});
   });
 
-  createEffect(() => {
-    if (!config().registration_enabled) {
+  editorEffect(() => config().registration_enabled, (enabled) => {
+    if (!enabled) {
       navigate(routes.login);
     }
   });
@@ -71,19 +72,21 @@ export default function Register() {
       // If an org was selected for joining, send the join request
       // We need to login first to get a token for the join request
       if (selectedOrgId()) {
+        let loggedInForJoin = false;
         try {
           const loginResult = await api.login(username(), password());
           if (loginResult.token) {
+            loggedInForJoin = true;
             await api.createJoinRequest(
               selectedOrgId()!,
               joinMessage() || undefined,
             );
             setJoinRequestSent(true);
           }
-          // Logout since user should go through normal login flow
-          api.clearToken();
         } catch {
           // Join request failed but registration succeeded — user can request later
+        } finally {
+          if (loggedInForJoin) await api.logout().catch(() => api.clearToken());
         }
       }
 
@@ -188,7 +191,7 @@ export default function Register() {
                     disabled={loading() || success()}
                     class="w-full px-3 py-2 bg-base border border-subtle rounded-lg text-body placeholder-muted-body focus:outline-none focus:border-base disabled:opacity-50 text-sm"
                     placeholder="Optional message to the organization admin..."
-                    maxLength={500}
+                    maxlength={500}
                   />
                 </div>
                 <p class="text-xs text-muted-body mt-1">

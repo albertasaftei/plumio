@@ -1,4 +1,5 @@
-import { createSignal, Show, onMount, JSX } from "solid-js";
+import { createSignal, Show } from "solid-js";
+import { clientMount, type JSX } from "~/lib/editorEffects";
 import { useNavigate } from "@solidjs/router";
 import { api } from "~/lib/api";
 import { isMobile } from "~/utils/device.utils";
@@ -23,20 +24,22 @@ const SectionsWrapper = ({ children }: { children: JSX.Element }) => {
   return <div class="p-8 max-w-5xl mx-auto">{children}</div>;
 };
 
-export default function SettingsPage() {
+export default function SettingsPage(props: { sessionValidated?: boolean }) {
   const navigate = useNavigate();
   const [activeSection, setActiveSection] =
-    createSignal<SettingsSection>("account");
+    createSignal<SettingsSection | null>("account");
   const [isAdmin, setIsAdmin] = createSignal(false);
   const [isOrgAdmin, setIsOrgAdmin] = createSignal(false);
   const [sidebarOpen, setSidebarOpen] = createSignal(true);
 
-  onMount(async () => {
+  clientMount(async () => {
     // Validate session first
-    const session = await api.validateSession();
-    if (!session.valid) {
-      navigate(routes.login);
-      return;
+    if (!props.sessionValidated) {
+      const session = await api.validateSession();
+      if (!session.valid) {
+        navigate(routes.login, { replace: true });
+        return;
+      }
     }
 
     const isAdmin = await api.isAdmin();
@@ -48,9 +51,15 @@ export default function SettingsPage() {
     setSidebarOpen(!isMobile());
   });
 
-  const handleLogout = () => {
-    api.clearToken();
-    window.location.href = routes.login;
+  const [logoutError, setLogoutError] = createSignal("");
+  const handleLogout = async () => {
+    setLogoutError("");
+    try {
+      await api.logout();
+      navigate(routes.login, { replace: true });
+    } catch (error) {
+      setLogoutError((error as Error).message);
+    }
   };
 
   const handleClose = () => {
@@ -88,6 +97,9 @@ export default function SettingsPage() {
 
       {/* Main Content */}
       <div class="flex-1 overflow-auto bg-base">
+        <Show when={logoutError()}>
+          <p role="alert" class="px-8 pt-4 text-red-500">{logoutError()}</p>
+        </Show>
         {/* Mobile header with menu toggle */}
         <div class="lg:hidden sticky top-0 z-10 bg-base border-b border-subtle p-4 flex items-center gap-2">
           <Button

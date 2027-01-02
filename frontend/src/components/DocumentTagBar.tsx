@@ -1,6 +1,6 @@
-import { A } from "@solidjs/router";
 import { tagSearchHref } from "~/utils/search-query";
-import { createSignal, createEffect, For, Show } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
+import { editorEffect } from "~/lib/editorEffects";
 import { Popover } from "@kobalte/core/popover";
 import { api } from "~/lib/api";
 import type { DocumentTag, Tag } from "~/types/Tag.types";
@@ -8,6 +8,8 @@ import Button from "./Button";
 
 interface DocumentTagBarProps {
   documentPath: string;
+  revision?: number;
+  onChange?: () => void;
 }
 
 export default function DocumentTagBar(props: DocumentTagBarProps) {
@@ -15,26 +17,30 @@ export default function DocumentTagBar(props: DocumentTagBarProps) {
   const [allTags, setAllTags] = createSignal<Tag[]>([]);
   const [searchQuery, setSearchQuery] = createSignal("");
 
-  const loadTags = async () => {
+  const loadTags = async (path: string, isCurrent = () => true) => {
     try {
       const [docResult, allResult] = await Promise.all([
-        api.getDocumentTags(props.documentPath),
+        api.getDocumentTags(path),
         api.listTags(),
       ]);
-      setDocTags(docResult.tags);
-      setAllTags(allResult.tags);
+      if (isCurrent()) {
+        setDocTags(docResult.tags);
+        setAllTags(allResult.tags);
+      }
     } catch {
       // Tags not available
     }
   };
 
-  createEffect(() => {
-    // Re-fetch when document changes
-    const _path = props.documentPath;
-    if (_path) {
-      loadTags();
-    }
-  });
+  editorEffect(
+    () => [props.documentPath, props.revision] as const,
+    ([path]) => {
+      if (!path) return;
+      let active = true;
+      void loadTags(path, () => active);
+      return () => { active = false; };
+    },
+  );
 
   const toggleTag = async (tagId: number) => {
     const current = docTags();
@@ -61,9 +67,10 @@ export default function DocumentTagBar(props: DocumentTagBarProps) {
     try {
       const result = await api.setDocumentTags(props.documentPath, newIds);
       setDocTags(result.tags);
+      props.onChange?.();
     } catch {
       // Revert on error
-      loadTags();
+      void loadTags(props.documentPath);
     }
   };
 
@@ -76,8 +83,9 @@ export default function DocumentTagBar(props: DocumentTagBarProps) {
     try {
       const result = await api.setDocumentTags(props.documentPath, newIds);
       setDocTags(result.tags);
+      props.onChange?.();
     } catch {
-      loadTags();
+      void loadTags(props.documentPath);
     }
   };
 
@@ -109,7 +117,7 @@ export default function DocumentTagBar(props: DocumentTagBarProps) {
                 "background-color": tag.color || "var(--color-text-muted)",
               }}
             />
-            <A href={tagSearchHref(tag.name)} class="rounded-sm hover:underline focus-ring">{tag.name}</A>
+            <a href={tagSearchHref(tag.name)} class="rounded-sm hover:underline focus-ring">{tag.name}</a>
             <button
               onClick={() => removeTag(tag.id)}
               class="ml-0.5 hover:opacity-70 cursor-pointer"

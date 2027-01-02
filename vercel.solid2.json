@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npx --yes pnpm@12.29.0 --dir frontend-solid2 install --frozen-lockfile",
+  "buildCommand": "npx --yes pnpm@12.29.0 --dir frontend-solid2 build:demo",
+  "outputDirectory": "frontend-solid2/dist/demo",
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}

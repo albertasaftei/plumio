@@ -1,6 +1,13 @@
-// src/lib/api.ts
+import {
+  clearOfflineSession,
+  forgetOfflineDocuments,
+  offlineSessionKey,
+  saveOfflineDocument,
+} from "./offlineDocuments";
+
 // Check if demo mode is enabled
 const isDemoMode = import.meta.env.VITE_DEMO_MODE === "true";
+const cacheDocuments = import.meta.env.VITE_OFFLINE_DOCUMENTS === "true";
 
 // Dynamically construct API URL for separate frontend/backend ports
 const getApiUrl = () => {
@@ -30,6 +37,33 @@ const getApiUrl = () => {
 
 const API_URL = getApiUrl();
 
+function attachmentUrl(src: string): URL | undefined {
+  try {
+    const url = new URL(src, API_URL);
+    if (url.pathname === "/api/attachments/file" && url.origin === new URL(API_URL).origin) {
+      return url;
+    }
+  } catch {
+    // A non-attachment link is handled by the editor's normal link controls.
+  }
+}
+
+export function attachmentLinkForStorage(src: string): string {
+  const url = attachmentUrl(src);
+  if (!url) return src;
+  url.searchParams.delete("token");
+  return url.pathname + url.search;
+}
+
+export function attachmentLinkForAccess(src: string): string | undefined {
+  const url = attachmentUrl(src);
+  if (!url) return;
+  const token = typeof localStorage === "undefined" ? null : localStorage.getItem("plumio_token");
+  url.searchParams.delete("token");
+  if (token) url.searchParams.set("token", token);
+  return url.toString();
+}
+
 export interface Document {
   name: string;
   path: string;
@@ -44,28 +78,38 @@ export interface Document {
   sort_order?: number;
 }
 
+class ApiRequestError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
 export class ApiClient {
   private token: string | null = null;
 
   constructor() {
     // Only access localStorage in browser environment (not during SSR)
     if (typeof window !== "undefined") {
-      this.token = localStorage.getItem("plumio_token");
+      this.token = localStorage.getItem(offlineSessionKey);
     }
   }
 
   setToken(token: string) {
     this.token = token;
     if (typeof window !== "undefined") {
-      localStorage.setItem("plumio_token", token);
+      const previous = localStorage.getItem(offlineSessionKey);
+      localStorage.setItem(offlineSessionKey, token);
+      if (cacheDocuments && previous && previous !== token) void clearOfflineSession(previous);
     }
   }
 
   clearToken() {
     this.token = null;
     if (typeof window !== "undefined") {
-      localStorage.removeItem("plumio_token");
+      const previous = localStorage.getItem(offlineSessionKey);
+      localStorage.removeItem(offlineSessionKey);
       localStorage.removeItem("plumio_current_org");
+      if (cacheDocuments && previous) void clearOfflineSession(previous);
     }
   }
 
@@ -111,7 +155,7 @@ export class ApiClient {
       const error = await response
         .json()
         .catch(() => ({ error: "Request failed" }));
-      throw new Error(error.error || "Request failed");
+      throw new ApiRequestError(error.error || "Request failed", response.status);
     }
 
     return response.json();
@@ -120,6 +164,13 @@ export class ApiClient {
   // Auth
   async checkSetup() {
     return this.request<{ needsSetup: boolean }>("/api/auth/check-setup");
+  }
+
+  async logout() {
+    if (this.token) {
+      await this.request("/api/auth/logout", { method: "POST" });
+    }
+    this.clearToken();
   }
 
   async validateSession(): Promise<
@@ -134,9 +185,10 @@ export class ApiClient {
         theme: string;
       }>("/api/auth/validate");
       return { valid: true, theme: result.theme ?? "dark" };
-    } catch {
-      // Token is invalid or expired, clear it
-      this.clearToken();
+    } catch (error) {
+      if (error instanceof ApiRequestError && (error.status === 401 || error.status === 403)) {
+        this.clearToken();
+      }
       return { valid: false };
     }
   }
@@ -667,10 +719,34 @@ export class ApiClient {
     );
   }
 
-  async getDocument(path: string) {
-    return this.request<{ content: string; path: string }>(
-      `/api/documents/content?path=${encodeURIComponent(path)}`,
-    );
+  async getDocument(
+    path: string,
+    { signal, rememberForOffline = false }: { signal?: AbortSignal; rememberForOffline?: boolean } = {},
+  ) {
+    const token = this.token;
+    // SolidStart's older worker cached document responses by URL. Wait for the
+    // Solid 2 worker during an upgrade before saving an authenticated snapshot.
+    const controller = cacheDocuments && typeof navigator !== "undefined"
+      ? navigator.serviceWorker?.controller
+      : undefined;
+    const canCache = cacheDocuments && rememberForOffline &&
+      (!controller || new URL(controller.scriptURL).pathname === "/sw.js");
+    try {
+      const document = await this.request<{ content: string; path: string }>(
+        `/api/documents/content?path=${encodeURIComponent(path)}`,
+        { signal, cache: cacheDocuments ? "no-store" : undefined },
+      );
+      if (canCache && token && !signal?.aborted) {
+        await saveOfflineDocument(token, document.path, document.content);
+      }
+      return document;
+    } catch (error) {
+      if (cacheDocuments && token && error instanceof ApiRequestError &&
+        (error.status === 401 || error.status === 403 || error.status === 404)) {
+        await forgetOfflineDocuments(token, [path]);
+      }
+      throw error;
+    }
   }
 
   async saveDocument(
@@ -680,7 +756,8 @@ export class ApiClient {
     folder?: string,
     name?: string,
   ) {
-    return this.request<{ message: string; path: string }>(
+    const token = this.token;
+    const result = await this.request<{ message: string; path: string }>(
       "/api/documents/save",
       {
         method: "POST",
@@ -693,6 +770,20 @@ export class ApiClient {
         }),
       },
     );
+    if (cacheDocuments && token && !isNew) {
+      await saveOfflineDocument(token, result.path, content);
+    }
+    return result;
+  }
+
+  private async invalidateOfflineAfter<T>(request: Promise<T>, paths: string[] | ((result: T) => string[])) {
+    const token = this.token;
+    const result = await request;
+    if (cacheDocuments && token) {
+      const affected = typeof paths === "function" ? paths(result) : paths;
+      if (affected.length) await forgetOfflineDocuments(token, affected);
+    }
+    return result;
   }
 
   async createFolder(path: string, folder?: string, name?: string) {
@@ -703,42 +794,42 @@ export class ApiClient {
   }
 
   async deleteItem(path: string) {
-    return this.request(
+    return this.invalidateOfflineAfter(this.request(
       "/api/documents/delete?path=" + encodeURIComponent(path),
       {
         method: "DELETE",
       },
-    );
+    ), [path]);
   }
 
   async bulkDeleteItems(paths: string[]) {
-    return this.request<{ message: string; deleted: number }>(
+    return this.invalidateOfflineAfter(this.request<{ message: string; deleted: number }>(
       "/api/documents/delete-bulk",
       {
         method: "DELETE",
         body: JSON.stringify({ paths }),
       },
-    );
+    ), paths);
   }
 
   async renameItem(oldPath: string, newName: string) {
-    return this.request<{ message: string; newPath: string }>(
+    return this.invalidateOfflineAfter(this.request<{ message: string; newPath: string }>(
       "/api/documents/rename",
       {
         method: "POST",
         body: JSON.stringify({ oldPath, newName }),
       },
-    );
+    ), ({ newPath }) => newPath === oldPath ? [] : [oldPath]);
   }
 
   async moveItem(sourcePath: string, destinationFolder: string) {
-    return this.request<{ message: string; newPath: string }>(
+    return this.invalidateOfflineAfter(this.request<{ message: string; newPath: string }>(
       "/api/documents/move",
       {
         method: "POST",
         body: JSON.stringify({ sourcePath, destinationFolder }),
       },
-    );
+    ), ({ newPath }) => newPath === sourcePath ? [] : [sourcePath]);
   }
 
   async moveCrossOrg(
@@ -746,14 +837,14 @@ export class ApiClient {
     targetOrgId: number,
     keepSource = false,
   ) {
-    return this.request<{
+    return this.invalidateOfflineAfter(this.request<{
       message: string;
       newPath: string;
       targetOrgId: number;
     }>("/api/documents/move-cross-org", {
       method: "POST",
       body: JSON.stringify({ sourcePath, targetOrgId, keepSource }),
-    });
+    }), keepSource ? [] : [sourcePath]);
   }
 
   async reorderItem(
@@ -761,13 +852,13 @@ export class ApiClient {
     targetPath: string,
     operation: "reorder-before" | "reorder-after" | "make-child",
   ) {
-    return this.request<{ message: string; newPath?: string }>(
+    return this.invalidateOfflineAfter(this.request<{ message: string; newPath?: string }>(
       "/api/documents/reorder",
       {
         method: "POST",
         body: JSON.stringify({ sourcePath, targetPath, operation }),
       },
-    );
+    ), ({ newPath }) => newPath && newPath !== sourcePath ? [sourcePath] : []);
   }
 
   async setItemColor(path: string, color: string | null) {
@@ -991,11 +1082,9 @@ export class ApiClient {
         imgMatches.map(async (m) => {
           try {
             const src = m[2];
-            const absoluteSrc = src.startsWith("http")
-              ? src
-              : `${API_URL}${src}`;
-            const urlObj = new URL(absoluteSrc);
-            if (this.token) urlObj.searchParams.set("token", this.token);
+            const urlObj = attachmentUrl(src);
+            if (!urlObj) return;
+            urlObj.searchParams.delete("token");
             const resp = await fetch(urlObj.toString(), {
               headers: { Authorization: `Bearer ${this.token}` },
             });
@@ -1231,10 +1320,10 @@ export class ApiClient {
   }
 
   async archiveDocument(path: string) {
-    return this.request("/api/documents/archive", {
+    return this.invalidateOfflineAfter(this.request("/api/documents/archive", {
       method: "POST",
       body: JSON.stringify({ path }),
-    });
+    }), [path]);
   }
 
   async unarchiveDocument(path: string) {

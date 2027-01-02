@@ -1,5 +1,6 @@
-import { createSignal, onMount, Show } from "solid-js";
-import { useNavigate } from "@solidjs/router";
+import { clientMount } from "~/lib/editorEffects";
+import { createSignal, Show } from "solid-js";
+import { useLocation, useNavigate } from "@solidjs/router";
 import { api } from "~/lib/api";
 import { syncThemeFromServer } from "~/lib/theme";
 import Logo from "~/components/Logo";
@@ -12,6 +13,18 @@ const isDemoMode = import.meta.env.VITE_DEMO_MODE === "true";
 
 export default function Home() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const afterLogin = () => {
+    const next = new URLSearchParams(location.search).get("next");
+    const origin = window.location.origin;
+    const target = new URL(next && URL.canParse(next, origin) ? next : routes.homepage, origin);
+    const valid = target.origin === window.location.origin &&
+      (target.pathname.startsWith("/file/") || [
+        routes.homepage, routes.archive, routes.deleted, routes.search,
+        routes.settings, routes.tags, routes.joinOrg,
+      ].some((route) => route === target.pathname));
+    navigate(valid ? target.pathname + target.search + target.hash : routes.homepage, { replace: true });
+  };
   const { t } = useI18n();
   const [needsSetup, setNeedsSetup] = createSignal(false);
   const [isSetup, setIsSetup] = createSignal(false);
@@ -25,7 +38,7 @@ export default function Home() {
   const [showConfirmPassword, setShowConfirmPassword] = createSignal(false);
   const [bannedToast, setBannedToast] = createSignal(false);
 
-  onMount(async () => {
+  clientMount(async () => {
     // In demo mode, skip auth and go straight to editor
     if (isDemoMode) {
       setLoading(false);
@@ -42,7 +55,7 @@ export default function Home() {
       if (!result.needsSetup && localStorage.getItem("plumio_token")) {
         const session = await api.validateSession();
         if (session.valid) {
-          navigate(routes.homepage);
+          afterLogin();
         }
         // If invalid, token was cleared by validateSession()
       }
@@ -87,7 +100,7 @@ export default function Home() {
     try {
       const result = await api.login(username(), password());
       syncThemeFromServer(result.theme);
-      navigate(routes.homepage);
+      afterLogin();
     } catch (err: any) {
       if (err.message?.includes("suspended")) {
         setBannedToast(true);

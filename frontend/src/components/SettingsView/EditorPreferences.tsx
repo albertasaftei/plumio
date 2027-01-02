@@ -1,4 +1,5 @@
-import { createSignal, For, onMount } from "solid-js";
+import { createSignal, For } from "solid-js";
+import { clientMount } from "~/lib/editorEffects";
 import { getVimMode, setVimMode } from "~/lib/editorPreferences";
 import { initializeTheme, Theme, THEME_META, useTheme } from "~/lib/theme";
 import ThemeSwatch from "~/components/ThemeSwatch";
@@ -15,7 +16,7 @@ export default function EditorPreferences() {
     (typeof THEME_META)[Theme],
   ][];
 
-  onMount(() => {
+  clientMount(() => {
     initializeTheme();
   });
 

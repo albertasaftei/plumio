@@ -15,6 +15,12 @@ import nodeNet from "net";
 
 const isDev = !app.isPackaged;
 
+if (isDev && process.env.PLUMIO_DESKTOP_USER_DATA) {
+  const userData = path.resolve(process.env.PLUMIO_DESKTOP_USER_DATA);
+  fs.mkdirSync(userData, { recursive: true });
+  app.setPath("userData", userData);
+}
+
 // ── Path helpers ──────────────────────────────────────────────────────────────
 
 /**
@@ -37,9 +43,11 @@ const backendEntry = isDev
   : getUnpackedPath("dist", "backend.cjs");
 
 // The SPA is served from the frontend's static build output
-const spaDir = isDev
-  ? path.join(__dirname, "..", "..", "frontend", ".output", "public")
-  : path.join(process.resourcesPath, "frontend");
+const spaDir = app.isPackaged
+  ? path.join(process.resourcesPath, "frontend")
+  : process.argv.includes("--solid2-renderer")
+    ? path.join(__dirname, "..", "..", "frontend-solid2", "dist", "desktop")
+    : path.join(__dirname, "..", "..", "frontend", ".output", "public");
 
 // The connect screen (mirrors mobile/dist-cap/ — platform-specific storage
 // adapter is the only difference)

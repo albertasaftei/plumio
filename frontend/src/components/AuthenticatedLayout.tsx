@@ -13,7 +13,7 @@ const PUBLIC_ROUTES = [
 ] as string[];
 const ROUTES_WITHOUT_SIDEBAR = [routes.settings] as string[];
 
-export const AuthenticatedLayout: ParentComponent = (props) => {
+export const AuthenticatedLayout: ParentComponent<{ sessionValidated?: boolean }> = (props) => {
   const location = useLocation();
 
   const isPublicRoute = () => PUBLIC_ROUTES.includes(location.pathname);
@@ -23,7 +23,9 @@ export const AuthenticatedLayout: ParentComponent = (props) => {
   // Use Show component for reactive conditional rendering
   return (
     <Show when={!isPublicRoute()} fallback={<>{props.children}</>}>
-      <AppLayout showSidebar={shouldShowSidebar()}>{props.children}</AppLayout>
+      <AppLayout showSidebar={shouldShowSidebar()} sessionValidated={props.sessionValidated}>
+        {props.children}
+      </AppLayout>
     </Show>
   );
 };

@@ -1,0 +1,57 @@
+body {
+  margin: 0;
+  font: 1rem/1.6 system-ui, sans-serif;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+  padding: .8rem clamp(1rem, 4vw, 2rem);
+  border-bottom: 1px solid GrayText;
+}
+
+header span {
+  margin-inline-start: .5rem;
+  font-size: .85em;
+  font-weight: normal;
+}
+
+button {
+  border: 1px solid GrayText;
+  border-radius: .4rem;
+  padding: .4rem .7rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+main {
+  max-width: 52rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  overflow-wrap: anywhere;
+}
+
+pre {
+  overflow: auto;
+  padding: .75rem;
+  border: 1px solid GrayText;
+  border-radius: .4rem;
+}
+
+blockquote {
+  margin-inline: 0;
+  padding-inline-start: 1rem;
+  border-inline-start: .25rem solid GrayText;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th, td {
+  border: 1px solid GrayText;
+  padding: .25rem .5rem;
+}

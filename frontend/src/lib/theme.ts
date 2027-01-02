@@ -99,17 +99,12 @@ const [theme, setTheme] = createSignal<Theme>("dark");
  */
 export function initializeTheme() {
   const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-
-  if (savedTheme && VALID_THEMES.has(savedTheme)) {
-    setTheme(savedTheme as Theme);
-  } else {
-    const prefersDark = window.matchMedia(
-      "(prefers-color-scheme: dark)",
-    ).matches;
-    setTheme(prefersDark ? "dark" : "light");
-  }
-
-  applyTheme(theme());
+  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const initialTheme = savedTheme && VALID_THEMES.has(savedTheme)
+    ? savedTheme as Theme
+    : prefersDark ? "dark" : "light";
+  setTheme(initialTheme);
+  applyTheme(initialTheme);
 }
 
 /**

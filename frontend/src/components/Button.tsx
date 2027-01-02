@@ -1,4 +1,4 @@
-import { JSX, splitProps } from "solid-js";
+import { omitEditorProps, type JSX } from "~/lib/editorEffects";
 
 type ButtonVariant =
   | "primary"
@@ -16,15 +16,15 @@ interface ButtonProps extends JSX.ButtonHTMLAttributes<HTMLButtonElement> {
   active?: boolean;
 }
 
-export default function Button(props: ButtonProps) {
-  const [local, others] = splitProps(props, [
+export default function Button(local: ButtonProps) {
+  const others = omitEditorProps(local,
     "variant",
     "size",
     "fullWidth",
     "active",
     "class",
     "children",
-  ]);
+  );
 
   const variant = () => local.variant || "none";
   const size = () => local.size || "md";

@@ -1,33 +1,39 @@
-import { createSignal, onMount, onCleanup, Show } from "solid-js";
+import { createSignal, Show } from "solid-js";
+import { clientMount } from "~/lib/editorEffects";
 
-export default function OfflineToast() {
+export default function OfflineToast(props: { message?: string }) {
   const [isOffline, setIsOffline] = createSignal(false);
   const [showBackOnline, setShowBackOnline] = createSignal(false);
   const [offlineDismissed, setOfflineDismissed] = createSignal(false);
 
-  onMount(() => {
+  clientMount(() => {
     // Only run in browser
     if (typeof window === "undefined") return;
 
     setIsOffline(!navigator.onLine);
 
+    let onlineTimer: ReturnType<typeof setTimeout>;
     const handleOffline = () => {
+      clearTimeout(onlineTimer);
+      setShowBackOnline(false);
       setOfflineDismissed(false);
       setIsOffline(true);
     };
     const handleOnline = () => {
       setIsOffline(false);
       setShowBackOnline(true);
-      setTimeout(() => setShowBackOnline(false), 3000);
+      clearTimeout(onlineTimer);
+      onlineTimer = setTimeout(() => setShowBackOnline(false), 3000);
     };
 
     window.addEventListener("offline", handleOffline);
     window.addEventListener("online", handleOnline);
 
-    onCleanup(() => {
+    return () => {
+      clearTimeout(onlineTimer);
       window.removeEventListener("offline", handleOffline);
       window.removeEventListener("online", handleOnline);
-    });
+    };
   });
 
   return (
@@ -37,7 +43,7 @@ export default function OfflineToast() {
           <div class="flex items-center gap-3 px-4 py-3">
             <div class="i-carbon-wifi-off w-5 h-5 flex-shrink-0" />
             <span class="text-sm font-medium">
-              You are offline — showing cached content
+              {props.message ?? "You are offline — showing cached content"}
             </span>
             <button
               onClick={() => setOfflineDismissed(true)}

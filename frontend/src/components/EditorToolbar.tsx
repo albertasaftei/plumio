@@ -108,6 +108,7 @@ const ToolbarButton: Component<ToolbarButtonProps> = (props) => {
       } ${props.class || ""}`}
       title={props.title}
       aria-label={props.title}
+      aria-pressed={props.active === undefined ? undefined : props.active ? "true" : "false"}
       onMouseDown={handleMouseDown}
       onClick={(event) => {
         if (event.detail === 0) props.onClick();
@@ -550,6 +551,7 @@ export default function EditorToolbar(props: ToolbarProps) {
                   {Array.from({ length: 8 }, (_, colIdx) => (
                     <button
                       type="button"
+                      aria-label={`Insert ${rowIdx + 1} × ${colIdx + 1} table`}
                       class={`w-5 h-5 rounded-sm border transition-colors cursor-pointer ${
                         rowIdx < hoveredTable().rows &&
                         colIdx < hoveredTable().cols
@@ -559,14 +561,11 @@ export default function EditorToolbar(props: ToolbarProps) {
                       onMouseEnter={() =>
                         setHoveredTable({ rows: rowIdx + 1, cols: colIdx + 1 })
                       }
-                      onMouseDown={(e) => {
-                        e.preventDefault();
-                        const { rows, cols } = hoveredTable();
-                        if (rows > 0 && cols > 0) {
-                          props.onCommand("insertTable", { rows, cols });
-                          setShowTablePicker(false);
-                          setHoveredTable({ rows: 0, cols: 0 });
-                        }
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => {
+                        props.onCommand("insertTable", { rows: rowIdx + 1, cols: colIdx + 1 });
+                        setShowTablePicker(false);
+                        setHoveredTable({ rows: 0, cols: 0 });
                       }}
                     />
                   ))}

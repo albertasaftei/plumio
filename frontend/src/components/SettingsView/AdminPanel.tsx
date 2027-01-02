@@ -1,4 +1,5 @@
-import { createSignal, For, Show, createEffect } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
+import { editorEffect } from "~/lib/editorEffects";
 import { api } from "~/lib/api";
 import Button from "../Button";
 import AlertDialog from "../AlertDialog";
@@ -76,8 +77,8 @@ export default function AdminPanel(props: AdminPanelProps) {
     }
   };
 
-  createEffect(() => {
-    if (props.isOpen) {
+  editorEffect(() => props.isOpen, (isOpen) => {
+    if (isOpen) {
       (async () => {
         const currentUserId = await api.getCurrentUserId();
         setIsOwner(currentUserId === 1);
@@ -315,7 +316,7 @@ export default function AdminPanel(props: AdminPanelProps) {
                 value={password()}
                 onInput={(e) => setPassword(e.currentTarget.value)}
                 required
-                minLength={8}
+                minlength={8}
                 class="w-full px-3 py-2 bg-base border border-subtle rounded-lg text-body placeholder-muted-body focus:outline-none focus:border-base"
                 placeholder={t("admin.passwordPlaceholder")}
               />

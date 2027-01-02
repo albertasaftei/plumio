@@ -1,4 +1,5 @@
-import { createSignal, createEffect, For, Show, onMount } from "solid-js";
+import { clientMount } from "~/lib/editorEffects";
+import { createSignal, For, Show } from "solid-js";
 import { useNavigate } from "@solidjs/router";
 import { api } from "~/lib/api";
 import Button from "~/components/Button";
@@ -40,7 +41,7 @@ export default function JoinOrgPage() {
     type: "success" | "error" | "info" | "warning";
   } | null>(null);
 
-  onMount(async () => {
+  clientMount(async () => {
     const session = await api.validateSession();
     if (!session.valid) {
       navigate(routes.login);
@@ -218,7 +219,7 @@ export default function JoinOrgPage() {
                                   setJoinMessage(e.currentTarget.value)
                                 }
                                 rows={2}
-                                maxLength={500}
+                                maxlength={500}
                                 disabled={submitting()}
                                 class="w-full px-3 py-2 bg-base border border-subtle rounded-lg text-body text-sm placeholder-muted-body focus:outline-none focus:border-neutral-500 resize-none disabled:opacity-50"
                                 placeholder={t("joinOrg.messagePlaceholder")}
