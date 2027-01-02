@@ -40,7 +40,7 @@
     "marked": "^18.1.3",
     "mermaid": "^11.17.2",
     "micromark-extension-highlight-mark": "1.2.0",
-    "pdfjs-dist": "^5.7.284",
+    "pdfjs-dist": "^6.2.108",
     "perfect-freehand": "^1.2.3",
     "prismjs": "^1.30.0",
     "solid-js": "2.0.6",
